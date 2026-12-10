@@ -1,0 +1,63 @@
+# Hand-authored finite native example. Not generated from the project JSON.
+focus_tree = {
+  id = sample_tree
+  country = {
+    factor = 10
+    modifier = { add = 100 tag = GER }
+    modifier = { factor = 0 NOT = { tag = GER } }
+  }
+  default = no
+  reset_on_civilwar = no
+  initial_show_position = { focus = sample_a }
+  focus = {
+    id = sample_a
+    icon = GFX_goal_generic_national_unity
+    x = 0
+    y = 0
+    cost = 10
+    mutually_exclusive = { focus = sample_b }
+    available = {
+      has_political_power > 10
+      controls_state = 1
+      has_war = no
+    }
+    select_effect = {
+      if = {
+        limit = { NOT = { has_country_flag = ff_demo_sample_a_selected } }
+        set_country_flag = ff_demo_sample_a_selected
+        add_political_power = -5
+        add_political_power = -1
+      }
+    }
+    completion_reward = {
+      add_political_power = 25
+      add_stability = 0.1
+      add_ideas = sample_spirit
+      if = {
+        limit = { owns_state = 1 controls_state = 1 }
+        1 = { add_resource = { type = steel amount = 2 } }
+      }
+    }
+    ai_will_do = { factor = 1 }
+  }
+  focus = {
+    id = sample_b
+    icon = GFX_goal_generic_political_pressure
+    x = 2
+    y = 0
+    cost = 5
+    mutually_exclusive = { focus = sample_a }
+    completion_reward = { remove_ideas = sample_spirit }
+    ai_will_do = { factor = 1 }
+  }
+  focus = {
+    id = sample_c
+    icon = GFX_goal_generic_scientific_exchange
+    x = 0
+    y = 1
+    cost = 5
+    prerequisite = { focus = sample_a focus = sample_b }
+    completion_reward = { swap_ideas = { remove_idea = sample_spirit add_idea = sample_spirit_2 } }
+    ai_will_do = { factor = 1 }
+  }
+}

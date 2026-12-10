@@ -1,0 +1,17 @@
+# Hand-authored finite idea definitions for the import fixture.
+ideas = {
+  country = {
+    sample_spirit = {
+      allowed = { tag = GER }
+      allowed_civil_war = { always = yes }
+      removal_cost = -1
+      modifier = { political_power_gain = 0.25 stability_factor = 0.1 }
+    }
+    sample_spirit_2 = {
+      allowed = { tag = GER }
+      allowed_civil_war = { always = yes }
+      removal_cost = -1
+      modifier = { research_speed_factor = 0.05 }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "civic_demo",
+  "name": "演示 · 共同的未来",
+  "tag": "GER",
+  "notes": "纯自制演示内容，不含第三方 MOD 数据。只演示国策与依赖导出；未在游戏引擎中实测。",
+  "trees": [{
+    "id": "civic_demo_tree",
+    "name": "共同的未来",
+    "nodes": [
+      {
+        "id": "civic_demo_conversation",
+        "name": "开启对话",
+        "en": "Open a Conversation",
+        "description": "让共同的计划先从公开讨论开始。",
+        "descriptionEn": "A shared plan begins with an open conversation.",
+        "x": 0, "y": 0, "cost": 5,
+        "icon": "GFX_goal_generic_national_unity",
+        "prerequisites": [], "exclusive": [], "available": [], "selectEffects": [],
+        "effects": [{"type":"politicalPower","value":25}],
+        "notes": "可以继续在这里写剧情依据。备注不会变成游戏效果。"
+      },
+      {
+        "id": "civic_demo_consensus",
+        "name": "形成共识",
+        "en": "Build a Consensus",
+        "description": "将议案转化为可持续的合作。",
+        "descriptionEn": "Turn proposals into lasting cooperation.",
+        "x": 0, "y": 1, "cost": 5,
+        "icon": "GFX_goal_generic_national_unity",
+        "prerequisites": [["civic_demo_conversation"]], "exclusive": [],
+        "available": [{"type":"politicalPower","op":">=","value":25}],
+        "selectEffects": [{"type":"politicalPower","value":-25}],
+        "effects": [{"type":"addIdea","ideaId":"civic_demo_spirit"}],
+        "notes": "演示启动条件、启动成本和完成奖励分开设置。"
+      }
+    ]
+  }],
+  "ideas": [{"id":"civic_demo_spirit","name":"共同的未来","description":"有限的协作带来持续的政治支持。","modifiers":[{"key":"political_power_gain","value":0.1}]}],
+  "templates": []
+}

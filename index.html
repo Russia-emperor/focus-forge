@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Focus Forge · 独立国策设计器</title><link rel="stylesheet" href="style.css"><style>
+.dialog-card{width:min(900px,96vw);max-height:90vh;overflow:auto;color:#dce6f4;background:#172233;border:1px solid #5b728b;border-radius:10px;padding:22px;box-shadow:0 16px 64px #000b}dialog::backdrop{background:#03070ccc}.dialog-card h2{margin-top:0}.dialog-card label{display:block;margin:12px 0}.merge-conflict{border:1px solid #506078;border-radius:6px;padding:12px;margin:10px 0;background:#1c2839}.merge-conflict pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;font-size:11px}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.import-report{max-height:45vh;overflow:auto;background:#101723;padding:12px;white-space:pre-wrap}.merge-status{padding:8px;background:#20313c}
+</style></head>
+<body>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">F</div><div><h1>FOCUS FORGE <span>国策工坊</span></h1><p>从一张空白树，到自己的国策设计 · 本地离线 · 0.2.0 alpha</p></div><span class="badge">不包含游戏素材</span></div>
+ <nav aria-label="工程操作"><button id="newProject">新建工程</button><button id="openProject">打开工程</button><input id="projectFile" type="file" accept=".json" hidden><button id="mergeProject">三方合并</button><button id="importNative">导入原生文件</button><button class="primary" id="saveProject">保存工程 <kbd>Ctrl S</kbd></button><button id="undo">撤销</button><button id="redo">重做</button><button id="checkProject">校验</button><button class="export" id="exportProject">导出 MOD ZIP</button><button id="exportNotes">导出备注</button></nav>
+ <div id="recovery" hidden role="status"><span id="recoveryText"></span><button id="restore">恢复进度</button><button id="dismissRecovery">保留当前工程</button></div>
+ <div class="statusline"><span id="saveStatus">启动中…</span><span id="counts"></span><span>原生导出为静态生成，尚未在游戏引擎中实测</span></div>
+</header>
+<main>
+ <aside class="library">
+  <h2>工程</h2><label>项目名称<input id="projectName" data-project="name"></label><label>项目 ID<input id="projectId" data-project="id" placeholder="my_focus_mod"></label>
+  <label>选择现有国家<select id="countryPreset"><option value="GER">GER · 德国</option><option value="ENG">ENG · 英国</option><option value="SOV">SOV · 苏联</option><option value="USA">USA · 美国</option><option value="FRA">FRA · 法国</option><option value="ITA">ITA · 意大利</option><option value="JAP">JAP · 日本</option><option value="CHI">CHI · 中国</option><option value="POL">POL · 波兰</option><option value="custom">其他 / 自定义 TAG</option></select></label>
+  <label>国家 TAG<input id="countryTag" data-project="tag" maxlength="3"></label><p class="hint">选择的是目标游戏／MOD 中已存在的国家。填写新 TAG 不会自动创建国家、领土、历史或旗帜。</p>
+  <label>国策树 ID<input id="treeId"></label><label>树名称<input id="treeName"></label><label>工程备注<textarea id="projectNotes" rows="3"></textarea></label>
+  <h2>设计素材</h2><button id="addIdea" class="wide">＋ 新建国家精神</button><div id="ideaList" class="asset-list"></div><button id="addTemplate" class="wide">＋ 新建师编制</button><div id="templateList" class="asset-list"></div>
+  <details><summary>使用步骤与边界</summary><ol class="hint"><li>选择国家，填写唯一项目和国策树 ID。</li><li>添加国策，配置前置组及互斥。</li><li>按类别筛选条件和效果；需要时创建精神与编制。</li><li>随时保存工程 JSON；备注不是游戏效果。</li><li>校验通过后导出 ZIP，按包内说明安装到测试 MOD。</li></ol><p class="hint">此工具不读取或覆盖游戏目录，不自动安装、不联网。脚本支持有限、明确的原生类型；不是自然语言编译器。详情见 <a href="README.md" target="_blank">README</a>。</p></details>
+ </aside>
+ <section class="canvas-area">
+  <div class="canvas-tools"><button id="addFocus" class="primary">＋ 添加国策</button><button id="deleteFocus" class="danger">删除选中</button><button id="fit">全树</button><button id="center">回到起点</button><input id="search" placeholder="查找国策名称或 ID"><button id="find">查找</button><span class="hint">拖动节点 · 空白平移 · 滚轮缩放</span></div>
+  <svg id="canvas" tabindex="0" aria-label="国策树画布"><defs><pattern id="grid" width="96" height="128" patternUnits="userSpaceOnUse"><path d="M 96 0 L 0 0 0 128" fill="none" stroke="#283445" stroke-width="1"/></pattern></defs><g id="world"></g></svg>
+  <div id="emptyHint">从空白开始<br><span>点击「添加国策」，创造第一条路线</span></div>
+  <section id="validation" class="validation" hidden><div><strong id="validationTitle"></strong><button id="closeValidation" aria-label="关闭校验结果">×</button></div><ul id="issues"></ul></section>
+ </section>
+ <aside class="inspector">
+  <h2 id="inspectorTitle">请选择国策</h2><div id="noSelection"><p>画布中的国策、左侧的国家精神和师编制都可以编辑。</p><p class="hint">每个节点都能附设计备注。保存工程会保留全部内容，导出游戏文件不会写入备注。</p></div>
+  <div id="focusEditor" hidden>
+   <label>国策 ID<input id="focusId" data-node="id"></label><label>中文名称<input id="focusName" data-node="name"></label><label>英文名称<input id="focusEnglish" data-node="en"></label><div class="pair"><label>列 X<input type="number" id="focusX" data-node="x" step="1"></label><label>行 Y<input type="number" id="focusY" data-node="y" min="0" step="1"></label></div>
+   <label>耗时（国策点数，每点约 7 天）<input type="number" id="focusCost" data-node="cost" min="0" step="0.5"></label><label>原生图标标识<select id="focusIcon" data-node="icon"></select></label><p class="hint">不分发图像；在游戏内引用对应原生图标。画布用自制占位形状。</p>
+   <label>中文描述<textarea id="focusDescription" data-node="description" rows="3"></textarea></label><label>英文描述<textarea id="focusDescriptionEn" data-node="descriptionEn" rows="2"></textarea></label>
+   <fieldset><legend>前置组 / 互斥</legend><p class="hint">组间 AND，组内 OR。不要把互斥的两个节点同时设成必需前置。</p><div id="relations"></div><button id="addPreGroup">＋ 必需前置组</button><label>互斥国策（可多选）<select multiple id="exclusiveList" size="4"></select></label></fieldset>
+   <div class="tabs"><button data-stage="available" class="active">启动条件</button><button data-stage="selectEffects">启动效果</button><button data-stage="effects">完成效果</button></div><div id="actionList"></div>
+   <fieldset class="builder"><legend id="builderTitle">添加启动条件</legend><input id="actionSearch" placeholder="筛选：政治点、精神、单位…"><select id="actionCategory" aria-label="效果类别"></select><select id="actionType" aria-label="条件或效果类型"></select><div id="actionFields"></div><button id="addAction" class="wide primary">添加到当前国策</button></fieldset>
+   <label class="notes-label">设计备注 · 尚未实现<textarea id="focusNotes" data-node="notes" rows="5" placeholder="写下奇思妙想、剧情依据或希望 GPT 实现的机制。备注随工程保存，不会进入游戏脚本。"></textarea></label>
+  </div>
+  <div id="ideaEditor" hidden><label>精神 ID<input id="ideaId"></label><label>名称<input id="ideaName"></label><label>描述<textarea id="ideaDescription" rows="3"></textarea></label><div id="modifierRows"></div><label>筛选修正<input id="modifierSearch" placeholder="政治、科研、工厂…"></label><select id="modifierType"></select><label>数值<input type="number" id="modifierValue" step="0.01" value="0.1"></label><p id="modifierHelp" class="hint"></p><button id="addModifier">＋ 添加修正</button><button id="deleteIdea" class="danger">删除精神</button><p class="hint">修改精神定义会影响所有使用它的国策。运行时改变精神请创建另一个定义并使用「替换精神」效果。</p></div>
+  <div id="templateEditor" hidden><label>编制 ID<input id="templateId"></label><label>编制名称<input id="templateName"></label><div id="regimentRows"></div><label>营 / 支援连<select id="unitType"></select></label><div class="pair"><label>列 X<input type="number" id="unitX" min="0" max="4" value="0"></label><label>行 Y<input type="number" id="unitY" min="0" max="4" value="0"></label></div><button id="addRegiment">＋ 添加到编制</button><button id="deleteTemplate" class="danger">删除编制</button><p class="hint">「创建单位」是有条件的脚本生成，不等于正常招募训练。目标地区必须本国拥有且控制；科技与装备条件须在实际 MOD 中验证。</p></div>
+ </aside>
+</main>
+<footer><span id="status" role="status" aria-live="polite">Focus Forge · 可保存的设计工程 ≠ 已通过游戏实测的 MOD</span><span>0.2.0 alpha · 无网络请求</span></footer>
+<dialog id="mergeDialog"><section class="dialog-card"><h2>安全三方合并</h2><p>明确选择共同基线与另一份工程；左侧当前工程作为本地分支。无共同基线或不同来源时拒绝合并，不会静默覆盖。</p><label>共同基线（base）<input id="mergeBasePicker" type="file" accept=".json"></label><label>另一分支（incoming）<input id="mergeIncomingPicker" type="file" accept=".json"></label><div id="mergeStatus" class="merge-status" role="status">选择共同基线与 incoming 工程以预览差异。</div><div id="mergeConflicts"></div><div class="dialog-actions"><button id="mergeCancel">取消</button><button id="mergeApply" class="primary" disabled>应用合并</button></div></section></dialog>
+<dialog id="nativeDialog"><section class="dialog-card"><h2>有限原生国策文件导入</h2><p>仅解析文档列出的明确子集。无法识别的语法将拒绝导入并列明位置；不会忽略未知脚本，也不会覆盖当前工程。</p><label>从已解压 MOD 文件夹选取文件<input id="nativePicker" type="file" webkitdirectory multiple></label><p class="hint">请选择完整解压的本工具导出目录，或仅含文档支持路径的原生子集目录；未知文件会拒绝。目录选择会保留内部相对路径。详见 <a href="IMPORT-FORMAT.md" target="_blank">导入格式</a>。</p><div id="nativeStatus" class="merge-status" role="status">请先选择文件，仅预览不会修改当前工程。</div><pre id="nativeReport" class="import-report"></pre><div class="dialog-actions"><button id="nativeCancel">取消</button><button id="nativeApply" class="primary" disabled>替换为导入工程</button></div></section></dialog>
+<script src="core.js"></script><script src="project.js"></script><script src="native-import.js"></script><script src="app.js"></script><script src="workflow-ui.js"></script>
+</body></html>

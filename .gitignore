@@ -1,0 +1,12 @@
+# Local browser test data, including isolated profiles and downloads
+test-results/
+dist/
+# Local personal work; demo under examples/ is intentionally tracked
+*.focus-forge.json
+!examples/*.focus-forge.json
+*.zip
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
