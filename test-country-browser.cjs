@@ -6,7 +6,7 @@ const ROOT = __dirname, OUT = path.resolve(process.env.FOCUS_FORGE_TEST_OUT || p
 const downloads = path.join(OUT, 'downloads'), profile = path.join(OUT, 'owned-browser-profile');
 fs.mkdirSync(downloads, { recursive: true });
 const EXE = process.env.FOCUS_FORGE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const functionalFiles = ['index.html', 'app.js', 'core.js', 'project.js', 'native-import.js', 'native-workspace.js', 'native-ui.js', 'workflow-ui.js', 'style.css'];
+const functionalFiles = ['index.html', 'app.js', 'core.js', 'project.js', 'native-import.js', 'native-states.js','native-workspace.js', 'native-ui.js', 'workflow-ui.js', 'style.css','FAQ.html'];
 const hashes = () => Object.fromEntries(functionalFiles.map(n => [n, crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, n))).digest('hex')]));
 const initialHashes = hashes(), checks = [], errors = [], consoleErrors = [], requests = [], completedDownloads = [];
 let child, browser, page;

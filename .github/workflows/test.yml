@@ -19,6 +19,9 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Syntax checks
         run: |
+          node --check native-states.js
+          node --check test-state.cjs
+          node --check test-state-browser.cjs
           node --check native-workspace.js
           node --check native-ui.js
           node --check core.js
@@ -39,10 +42,11 @@ jobs:
           node test-project-v3.cjs
           node test-native-import.cjs
           node test-country.cjs
+          node test-state.cjs
       - name: Check release allowlist and archive
         run: |
           node package.cjs
-          node verify-release.cjs dist/focus-forge-0.3.1-alpha.zip --source .
+          node verify-release.cjs dist/focus-forge-0.4.0-alpha.zip --source .
   browser:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -65,4 +69,6 @@ jobs:
           node test-workflows.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node test-country-browser.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test-state-browser.cjs
           exit $LASTEXITCODE

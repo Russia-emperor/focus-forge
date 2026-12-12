@@ -5,7 +5,7 @@
 </style></head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">F</div><div><h1>FOCUS FORGE <span>国策工坊</span></h1><p>从一张空白树，到自己的国策设计 · 本地离线 · 0.3.1 alpha</p></div><span class="badge">不包含游戏素材</span></div>
+ <div class="brand"><div class="mark" aria-hidden="true">F</div><div><h1>FOCUS FORGE <span>国策工坊</span></h1><p>从一张空白树，到自己的国策设计 · 本地离线 · 0.4.0 alpha</p></div><span class="badge">不包含游戏素材</span></div>
  <nav aria-label="工程操作"><button id="newProject">新建工程</button><button id="openProject">打开工程</button><input id="projectFile" type="file" accept=".json" hidden><button id="mergeProject">三方合并</button><button id="openNativeWorkspace">国家与原生工作区</button><button id="importNative">导入原生文件</button><button class="primary" id="saveProject">保存工程 <kbd>Ctrl S</kbd></button><button id="undo">撤销</button><button id="redo">重做</button><button id="checkProject">校验</button><button class="export" id="exportProject">导出 MOD ZIP</button><button id="exportNotes">导出备注</button><a id="openHelp" class="help-link" href="FAQ.html" target="_blank" rel="noopener noreferrer" title="在新标签页打开离线帮助，不离开当前工程">帮助 / 常见问题</a></nav>
  <div id="recovery" hidden role="status"><span id="recoveryText"></span><button id="restore">恢复进度</button><button id="dismissRecovery">保留当前工程</button></div>
  <div class="statusline"><span id="saveStatus">启动中…</span><span id="counts"></span><span>原生导出为静态生成，尚未在游戏引擎中实测</span></div>
@@ -40,9 +40,9 @@
   <div id="templateEditor" hidden><label>编制 ID<input id="templateId"></label><label>编制名称<input id="templateName"></label><div id="regimentRows"></div><label>营 / 支援连<select id="unitType"></select></label><div class="pair"><label>列 X<input type="number" id="unitX" min="0" max="4" value="0"></label><label>行 Y<input type="number" id="unitY" min="0" max="4" value="0"></label></div><button id="addRegiment">＋ 添加到编制</button><button id="deleteTemplate" class="danger">删除编制</button><p class="hint">「创建单位」是有条件的脚本生成，不等于正常招募训练。目标地区必须本国拥有且控制；科技与装备条件须在实际 MOD 中验证。</p></div>
  </aside>
 </main>
-<footer><span id="status" role="status" aria-live="polite">Focus Forge · 可保存的设计工程 ≠ 已通过游戏实测的 MOD</span><span>0.3.1 alpha · 无网络请求</span></footer>
+<footer><span id="status" role="status" aria-live="polite">Focus Forge · 可保存的设计工程 ≠ 已通过游戏实测的 MOD</span><span>0.4.0 alpha · 无网络请求</span></footer>
 <dialog id="mergeDialog"><section class="dialog-card"><h2>安全三方合并</h2><p>明确选择共同基线与另一份工程；左侧当前工程作为本地分支。无共同基线或不同来源时拒绝合并，不会静默覆盖。</p><label>共同基线（base）<input id="mergeBasePicker" type="file" accept=".json"></label><label>另一分支（incoming）<input id="mergeIncomingPicker" type="file" accept=".json"></label><div id="mergeStatus" class="merge-status" role="status">选择共同基线与 incoming 工程以预览差异。</div><div id="mergeConflicts"></div><div class="dialog-actions"><button id="mergeCancel">取消</button><button id="mergeApply" class="primary" disabled>应用合并</button></div></section></dialog>
 <dialog id="nativeDialog"><section class="dialog-card"><h2>有限原生国策文件导入</h2><p>仅解析文档列出的明确子集。无法识别的语法将拒绝导入并列明位置；不会忽略未知脚本，也不会覆盖当前工程。</p><label>从已解压 MOD 文件夹选取文件<input id="nativePicker" type="file" webkitdirectory multiple></label><p class="hint">请选择完整解压的本工具导出目录，或仅含文档支持路径的原生子集目录；未知文件会拒绝。目录选择会保留内部相对路径。详见 <a href="IMPORT-FORMAT.md" target="_blank">导入格式</a>。</p><div id="nativeStatus" class="merge-status" role="status">请先选择文件，仅预览不会修改当前工程。</div><pre id="nativeReport" class="import-report"></pre><div class="dialog-actions"><button id="nativeCancel">取消</button><button id="nativeApply" class="primary" disabled>替换为导入工程</button></div></section></dialog>
 <dialog id="workspaceDialog"><section class="dialog-card" id="workspaceRoot"></section></dialog>
-<script src="native-workspace.js"></script><script src="core.js"></script><script src="project.js"></script><script src="native-import.js"></script><script src="app.js"></script><script src="workflow-ui.js"></script><script src="native-ui.js"></script>
+<script src="native-states.js"></script><script src="native-workspace.js"></script><script src="core.js"></script><script src="project.js"></script><script src="native-import.js"></script><script src="app.js"></script><script src="workflow-ui.js"></script><script src="native-ui.js"></script>
 </body></html>

@@ -150,3 +150,16 @@ node test-core.cjs
 - 独立 CRC 位运算与 ZIP 读取器逐一核对本地头、UTF-8 flag、STORE、中央目录、大小、偏移、CRC、每份导出字节回读及恶意路径拒绝。ZIP 包含纯文本和 Uint8Array 二进制测试。
 
 测试 AST reader 只验证本工具有限语法，不是 Paradox 的完整 parser；所有结果均保持 `engineVerified=false`。真实游戏测试仍须由用户在独立新战役进行，不能用这些静态测试替代引擎结论。
+
+## 0.4 州／领土原文适配证据
+
+本节仅记录只读核对的位置与符号，不将安装目录中的游戏文本或私有 MOD 文件复制进公开样例。
+
+- [1-France.txt:2–29](<D:/Hearts of Iron IV/history/states/1-France.txt#L2-L29>)：州根 `id/name/manpower/state_category/provinces`、开局 `history/owner`、重复 `add_core_of` 和州／省份两级建筑位置。
+- [44-Albania.txt:40–45](<D:/Hearts of Iron IV/history/states/44-Albania.txt#L40-L45>)：日期历史的 `owner/controller/remove_claim_by`。同文件的资源接受小数，州根有建筑因子；便利表单不假设日期执行结果。
+- [593-Guangdong.txt:19–28](<D:/Hearts of Iron IV/history/states/593-Guangdong.txt#L19-L28>)：历史 `IF/limit` 条件块；[同文件:56–69](<D:/Hearts of Iron IV/history/states/593-Guangdong.txt#L56-L69>)：日期内的国家 TAG 子作用域与州命令不同，不递归猜作州历史表单。
+- [00_buildings.txt:34–113](<D:/Hearts of Iron IV/common/buildings/00_buildings.txt#L34-L113>)、[151–199](<D:/Hearts of Iron IV/common/buildings/00_buildings.txt#L151-L199>)、[226–354](<D:/Hearts of Iron IV/common/buildings/00_buildings.txt#L226-L354>)、[403–430](<D:/Hearts of Iron IV/common/buildings/00_buildings.txt#L403-L430>)：州级和省份级建筑定义及参考上限。防空符号为 `anti_air_building`；`fuel_silo` 未见独立 `state_max_level`，目录不伪造其最大值。DLC 或 MOD 定义可能改变容量与类型。
+
+模型范围（人口 0–2147483647、资源 0–1000000、建筑因子与建筑等级至 1000）是本工具有限输入约束，不当作游戏全部硬上限。目录参考上限只给出警告；海岸、省份地图、槽位、科技、类别与 DLC 是显式外部依赖。州 ID 与 province 列表不经便利表单修改。
+
+0.4 原创验收夹具只有虚构 AAA/BBB、两州和四省份及本地化，带未知字段保留探针，不含安装目录／Terra Dawn 原文。完整脚本逐字输出、旧包逐字兼容、新 profile、负例及两次实际 ZIP 往返见 [本版证据](TESTED-0.4.0.md) 与 [州格式](STATE-FORMAT.md)。游戏未运行，`engineVerified=false`。

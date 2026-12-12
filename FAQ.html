@@ -14,12 +14,12 @@
 <body>
 <main id="top">
 <a class="back" href="index.html">← 返回编辑器</a>
-<p class="tag">FOCUS FORGE · 0.3.1-alpha · 离线帮助</p>
+<p class="tag">FOCUS FORGE · 0.4.0-alpha · 离线帮助</p>
 <h1>常见问题 Q&amp;A</h1>
 <p class="intro">从保存工程到安装测试补丁：这里说明各类下载文件是什么、该放在哪里，以及导入、恢复和校验的常见问题。本页自包含，无需网络或 JavaScript。</p>
 <div class="notice"><strong>先分清两种保存：</strong>“保存工程”下载可继续编辑的 JSON；“导出 MOD ZIP”下载包含原生游戏文件的补丁包。JSON 本身不能当作 MOD 安装。所有导出保持 <code>engineVerified=false</code>，工具检查通过不代表游戏实测通过。</div>
 <nav class="toc" aria-label="帮助主题">
-<a href="#start">首次使用</a><a href="#install">安装与文件夹</a><a href="#files">文件用途</a><a href="#edit">编辑与导入</a><a href="#recovery">保存与恢复</a><a href="#errors">错误与依赖</a>
+<a href="#start">首次使用</a><a href="#install">安装与文件夹</a><a href="#files">文件用途</a><a href="#edit">编辑与导入</a><a href="#states">州与领土</a><a href="#recovery">保存与恢复</a><a href="#errors">错误与依赖</a>
 </nav>
 
 <section id="start" aria-labelledby="start-title">
@@ -42,7 +42,7 @@
 </details>
 <details>
 <summary>Q：Focus Forge 独立版导出和 Terra Dawn 自用补丁是同一种东西吗？</summary>
-<p>不是。本页以<strong>公开独立版 Focus Forge 0.3.1 的实际导出结构</strong>为准：它生成 <code>focus_forge_ID.mod</code> 与同名内容文件夹，面向用户自己的 Hearts of Iron IV 用户 MOD 目录。</p>
+<p>不是。本页以<strong>公开独立版 Focus Forge 0.4.0 的实际导出结构</strong>为准：它生成 <code>focus_forge_ID.mod</code> 与同名内容文件夹，面向用户自己的 Hearts of Iron IV 用户 MOD 目录。</p>
 <p>Terra Dawn 自用补丁是另一个私有适配项目，可能保留 Terra Dawn 现有的多树、MOD 数据和专用工程结构。它不属于公开独立版 Focus Forge 包。Terra Dawn 的素材、MOD 文件、私人工程或生成器文件不能混入独立工具的公开源码和发行包，也不能把独立版的单树结构误当成 Terra Dawn 的完整工程。</p>
 <p>如果你在使用公开独立版，请按本页的 <code>focus_forge_ID</code> 文件夹、同级 <code>.mod</code> 和原生路径说明操作。自用适配项目的导出说明应以它自己的版本文档为准；两种文件不要混放、互相覆盖或上传到公开仓库。</p>
 </details>
@@ -116,6 +116,7 @@
 <tr><td><code>common/ideas/</code></td><td>国家精神、法律及其它 ideas 定义；工程中的结构化精神写到这里。</td><td>历史中的添加精神／法律语句引用定义 ID，只有引用不会自动建立完整定义。</td></tr>
 <tr><td><code>common/scripted_effects/</code></td><td>工程结构化编制的初始化效果；在国策脚本生成师之前建立对应编制。</td><td>配套脚本要一起保留；它不等于开局军队 OOB，也不创建正常招募队列。</td></tr>
 <tr><td><code>history/countries/</code></td><td>各国开局与日期历史：政治、初始科技、人物／法律引用、外交以及 OOB 注册等。</td><td>使用目标环境的完整文件及原路径；日期、DLC 和国家作用域会影响实际执行。</td></tr>
+<tr><td><code>history/states/</code></td><td>州人口、名称键、资源、历史归属／控制／核心／宣称，以及州级和省份级建筑的完整原文。</td><td>保留原始文件名和完整基底。州 ID／provinces 只读；省份级建筑必须位于本州省份块，不自动绘制地图或核验海岸。</td></tr>
 <tr><td><code>history/units/</code></td><td>OOB：初始编制、实际部署师和其它部队内容。</td><td>文件名须和国家 history 中的 OOB 引用匹配。陆军部署的 <code>location</code>是省份 ID，不是州 ID。</td></tr>
 <tr><td><code>common/characters/</code></td><td>人物与顾问角色定义，来自明确加入的原生文件。</td><td>人物招募、顾问任免引用相应 ID；引用不附带人物图片或其它素材。</td></tr>
 <tr><td><code>common/technologies/</code></td><td>科技定义、前置和科研配置等原生内容。</td><td>国家初始解锁写在 history 的 <code>set_technology</code>中；解锁记录和科技定义是不同层次。</td></tr>
@@ -136,7 +137,8 @@
 <tr><td><code>项目ID.focus-forge.json</code></td><td>“保存工程”单独下载的完整编辑文档，含稳定身份、谱系、备注与原生全文。存放在自己的工程备份文件夹，用“打开工程”恢复；不靠放进游戏 MOD 目录安装。</td></tr>
 <tr><td><code>focus-forge-project.json</code></td><td>MOD 内容目录中的内嵌 core 工程，供完整导出包核对、原生重导入和继续编辑使用。保留原位置；它不单独构成 MOD，也不包含原包装文档的完整 UID／谱系。</td></tr>
 <tr><td><code>focus-forge-dependencies.json</code></td><td>MOD 内容目录中的依赖与静态警告说明，列出原生文件、国家及其它引用信息。它不是游戏原生命令，不会帮你自动创建依赖对象或启用主 MOD。</td></tr>
-<tr><td><code>README-focus-forge.txt</code></td><td>导出根目录的安装和限制说明。先阅读，和完整导出包一起保留，不改名放入 <code>common</code> 或 <code>history</code>。</td></tr>
+<tr><td><code>focus-forge-state-workspace.json</code></td><td>含州原文的新包附带的版本化校验配置旁文件。留在内容根，与内嵌工程同级；不是游戏脚本，不要移动到 <code>history/states</code>。缺失、修改或额外文件会使完整回导校验失败。</td></tr>
+<tr><td><code>README-focus-forge.txt</code></td><td>导出根目录的安装和限制说明，列明外部国家、地图、建筑类别、DLC 和引擎验证边界。和完整导出包一起保留，不改名放入 <code>common</code> 或 <code>history</code>。</td></tr>
 <tr><td><code>项目ID-notes.md</code></td><td>单独导出的设计备注。自己保存查阅；备注不会自动转成游戏效果。</td></tr>
 </tbody>
 </table>
@@ -190,6 +192,20 @@
 </details>
 </section>
 
+<section id="states" aria-labelledby="states-title">
+<h2 id="states-title">州与领土</h2>
+<details>
+<summary>Q：怎样编辑州人口、资源、归属和建筑？</summary>
+<p>先导入目标环境完整的 <code>history/states/*.txt</code>。在“州与领土”页可编辑州根的人口、名称键、类别、建筑因子、不可通行和六种资源；再选择开局 history、具体日期或条件执行块，编辑 owner/controller、单条 core/claim 命令以及州级或省份级建筑。工具保留原文，不计算最终生效归属，也不把国家 TAG 子块或未知块猜成州命令。</p>
+<p>州 ID 和 <code>provinces</code> 列表是只读的。省份级建筑要选择本州已有省份；等级的工具模型范围是 0–1000，目录参考上限只产生提示，DLC、自定义建筑、槽位和海岸仍由目标环境提供。</p>
+</details>
+<details>
+<summary>Q：州文件和新的校验 JSON 应该放在哪里？旧州包还能打开吗？</summary>
+<p>州脚本按原路径保留在内容目录的 <code>history/states/</code>，作为完整同路径覆盖；先导入完整目标基底。新包的 <code>focus-forge-state-workspace.json</code> 放在内容根，不是游戏命令。它使用 <code>state-territory-v1</code> 校验配置，修改、遗漏或额外文件会被完整回导拒绝。</p>
+<p>无标记历史包会先按历史序列化逐字核对，再按当前州规则复检。新发现的语义错误会以可修复草稿保留，并阻止当前编译／合并；未知字段、注释、BOM、CRLF 和未选文本不会被静默删除。州样例使用虚构 AAA/BBB 和省份，缺地图与国家定义，不能当作完整可玩 MOD。</p>
+</details>
+</section>
+
 <section id="recovery" aria-labelledby="recovery-title">
 <h2 id="recovery-title">保存、待提交内容与恢复</h2>
 <details>
@@ -238,7 +254,7 @@
 </section>
 <footer>
 <p><a href="index.html">返回 Focus Forge 编辑器</a> · <a href="#top">回到页首</a></p>
-<p>Focus Forge 0.3.1-alpha · 本页说明本版实际文件结构和使用边界，不提供游戏引擎实测保证。编辑自己的数据前，先保存一份可恢复的工程备份。</p>
+<p>Focus Forge 0.4.0-alpha · 本页说明本版实际文件结构和使用边界，不提供游戏引擎实测保证。编辑自己的数据前，先保存一份可恢复的工程备份。</p>
 </footer>
 </main>
 </body>

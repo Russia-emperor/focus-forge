@@ -1,10 +1,10 @@
 /* Focus Forge native workspace UI. DOM text only; edits preserve unselected source spans. */
 (function () {
   'use strict';
-  const A = window.FocusForgeApp, W = window.FocusForgeWorkspace, N = window.FocusForgeNative;
+  const A = window.FocusForgeApp, W = window.FocusForgeWorkspace, N = window.FocusForgeNative, S = window.FocusForgeStates;
   const $ = id => document.getElementById(id), dialog = $('workspaceDialog'), root = $('workspaceRoot'), opener = $('openNativeWorkspace');
   if (!A || !W || !N || !dialog || !root || !opener) return;
-  const state = { id: null, tab: 'politics', scope: [], template: 0, rawDirty: false, rawBase: '', pending: null, epoch: 0 };
+  const state = { id: null, tab: 'politics', scope: [], stateHistory: [], province: '', template: 0, rawDirty: false, rawBase: '', rawExact: '', pending: null, epoch: 0 };
   const ID = /^[A-Za-z][A-Za-z0-9_]{0,127}$/, TAG = /^[A-Z][A-Z0-9]{2}$/;
   const e = (tag, text, attrs = {}) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = String(text); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') el.className = v; else if (k in el) el[k] = v; else el.setAttribute(k, v); } return el; };
   const button = (label, id, fn, cls) => { const b = e('button', label, { type: 'button', id, class: cls || '' }); b.onclick = () => protect(fn); return b; };
@@ -38,7 +38,7 @@
   function scopeRows(source, indices = [], rows = null, out = []) { rows = rows || W.parseScript(source); for (const [index, n] of rows.entries()) if (n.children) { const at = indices.concat(index); out.push({ value: at.join('.'), label: '  '.repeat(indices.length) + n.key + ' · 行 ' + n.line }); if (at.length < 6) scopeRows(source, at, n.children, out); } return out; }
   function build() {
     const style = e('style', '#workspaceDialog{max-width:98vw;max-height:96vh;padding:0;border:0;background:transparent}#workspaceRoot{width:min(1220px,97vw);max-height:94vh}#workspaceRoot input,#workspaceRoot select,#workspaceRoot textarea{max-width:100%;width:100%}.nw-row{display:flex;flex-wrap:wrap;gap:9px;align-items:end}.nw-row>label{flex:1;min-width:130px}.nw-row>button{flex:0 0 auto}.nw-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:14px}.nw-files{max-height:66vh;overflow:auto}.nw-files button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:5px 0}.nw-files button.selected{border-color:#d8bc6b;background:#304459}.nw-main{min-width:0}.nw-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.nw-tabs button.active{border-color:#d8bc6b}.nw-panels fieldset{margin:12px 0}.nw-panels textarea{font:12px/1.5 Consolas,monospace;min-height:80px}.nw-ast{width:100%;height:240px;font:12px Consolas,monospace}.nw-table{width:100%;border-collapse:collapse}.nw-table td,.nw-table th{padding:5px;border-bottom:1px solid #4a596c;text-align:left}.nw-table input{min-width:70px}.nw-table button{white-space:nowrap}.nw-status{padding:9px;background:#20313c;white-space:pre-wrap;overflow-wrap:anywhere}.nw-import-report{max-height:180px;overflow:auto;white-space:pre-wrap}#nwRaw{min-height:340px}#nwRawPending{color:#e9cf8a}@media(max-width:850px){.nw-layout{grid-template-columns:1fr}.nw-files{max-height:160px}}');
-    root.append(style, row(e('h2', '国家与原生工作区'), button('关闭工作区', 'nwClose', () => { if (commitPending()) dialog.close(); })), hint('原生文件按原路径保存和导出。政治、外交、初始陆军与科技表单直接修改原生脚本；其它字段可用 AST／全文编辑。未选中的字段和注释保留。仅静态检查，engineVerified=false。'));
+    root.append(style, row(e('h2', '国家与原生工作区'), button('关闭工作区', 'nwClose', () => { if (commitPending()) dialog.close(); })), hint('原生文件按原路径保存和导出。政治、外交、初始陆军、科技与州领土表单直接修改原生脚本；其它字段可用 AST／全文编辑。未选中的字段和注释保留。仅静态检查，engineVerified=false。'));
     const picker = input('nwDirectory', '', 'file'); picker.multiple = true; picker.setAttribute('webkitdirectory', ''); picker.onchange = previewDirectory;
     root.append(group('加入已解压原生目录', label('选择原生内容根目录（如包含 common、history 的文件夹）', picker), hint('现有工程内容保留；重复路径拒绝。原版或 MOD 历史应导入完整原文件，避免用残缺 history 覆盖开局配置。直接 ZIP 与二进制素材不支持。'), e('pre', '', { id: 'nwImportReport', class: 'nw-import-report' }), button('加入预览文件', 'nwImportApply', applyDirectory)));
     $('nwImportApply').disabled = true;
@@ -47,14 +47,14 @@
     const scope = select('nwScope', [{ value: '', label: '文件根作用域' }], ''); scope.onchange = () => { if (!commitPending()) return; state.scope = scope.value ? scope.value.split('.').map(Number) : []; renderPanel(); };
     main.append(label('结构化编辑目标作用域（开局通常为根；日期块仅影响该历史日期）', scope), e('div', '', { id: 'nwTabs', class: 'nw-tabs' }), e('div', '', { id: 'nwPanel', class: 'nw-panels' }));
     const tabs = main.querySelector('#nwTabs');
-    for (const [key, title] of [['politics', '国家政治'], ['diplomacy', '外交关系'], ['technology', '初始科技'], ['army', '初始军队'], ['ast', 'AST 字段'], ['source', '原生全文']]) tabs.append(button(title, 'nwTab_' + key, () => { if (!commitPending()) return; state.tab = key; renderPanel(); }));
+    for (const [key, title] of [['politics', '国家政治'], ['diplomacy', '外交关系'], ['technology', '初始科技'], ['army', '初始军队'], ['states', '州与领土'], ['ast', 'AST 字段'], ['source', '原生全文']]) tabs.append(button(title, 'nwTab_' + key, () => { if (!commitPending()) return; state.tab = key; renderPanel(); }));
     const layout = e('div', '', { class: 'nw-layout' }); layout.append(side, main); root.append(layout, row(button('校验原生工作区', 'nwCheck', showDiagnostics), button('保存工程 JSON', 'nwSave', () => { if (commitPending()) $('saveProject').click(); }), button('导出 MOD ZIP', 'nwExport', () => { if (commitPending()) $('exportProject').click(); })), e('p', '', { id: 'nwStatus', class: 'nw-status', role: 'status' }));
     $('nwFilter').oninput = renderFiles;
   }
-  function renderFiles() { const all = files(), query = $('nwFilter').value.trim().toLowerCase(), target = $('nwFiles'); target.replaceChildren(); for (const f of all.filter(f => !query || f.path.toLowerCase().includes(query))) { const b = button(f.path, '', () => { if (!commitPending()) return; state.id = f.id; state.scope = []; state.template = 0; refresh(); }, state.id === f.id ? 'selected' : ''); b.dataset.fileId = f.id; b.title = f.path; target.append(b); } if (!all.length) target.append(hint('尚未加入原生文件。选择目录或新建文件。')); }
+  function renderFiles() { const all = files(), query = $('nwFilter').value.trim().toLowerCase(), target = $('nwFiles'); target.replaceChildren(); for (const f of all.filter(f => !query || f.path.toLowerCase().includes(query))) { const b = button(f.path, '', () => { if (!commitPending()) return; state.id = f.id; state.scope = []; state.stateHistory = []; state.province = ''; state.template = 0; if (S?.isStatePath(f.path)) state.tab = 'states'; refresh(); }, state.id === f.id ? 'selected' : ''); b.dataset.fileId = f.id; b.title = f.path; target.append(b); } if (!all.length) target.append(hint('尚未加入原生文件。选择目录或新建文件。')); }
   function refresh() {
     if (!root.childElementCount) return;
-    const all = files(); if (!all.some(f => f.id === state.id)) { state.id = all[0]?.id || null; state.scope = []; state.rawDirty = false; }
+    const all = files(); if (!all.some(f => f.id === state.id)) { state.id = all[0]?.id || null; state.scope = []; state.stateHistory = []; state.province = ''; state.rawDirty = false; if (S?.isStatePath(all[0]?.path || '')) state.tab = 'states'; }
     renderFiles(); const f = current(); $('nwFileTitle').textContent = f?.path || '请选择原生文件'; $('nwPath').value = f?.path || '';
     for (const id of ['nwRenameFile', 'nwDeleteFile']) $(id).disabled = !f;
     let scopes = [{ value: '', label: '文件根作用域' }];
@@ -68,8 +68,54 @@
     const f = current(); if (!f) { target.append(hint('选择原生文件后可编辑。')); return; }
     if (state.tab === 'source') { renderSource(target, f); return; }
     if (!isScript(f.path)) { target.append(hint('此文本格式使用“原生全文”编辑；编码、路径和字节在工程与导出中保留。')); return; }
-    try { const ast = parse(f); const scope = state.scope.length ? W.getNode(f.content, state.scope).children : ast; if (!scope) throw Error('选择的作用域不是代码块。'); ({ politics: renderPolitics, diplomacy: renderDiplomacy, technology: renderTechnology, army: renderArmy, ast: renderAst })[state.tab](target, f, scope); }
+    try { const ast = parse(f); const scope = state.scope.length ? W.getNode(f.content, state.scope).children : ast; if (!scope) throw Error('选择的作用域不是代码块。'); ({ politics: renderPolitics, diplomacy: renderDiplomacy, technology: renderTechnology, army: renderArmy, states: renderStates, ast: renderAst })[state.tab](target, f, scope); }
     catch (error) { target.append(e('p', error.message, { class: 'error' }), hint('可切换“原生全文”修复语法；原文未被删除。')); }
+  }
+  function renderStates(target, f) {
+    if (!S) { target.append(hint('州适配器未加载，请重新解压完整程序。')); return; }
+    if (!S.isStatePath(f.path)) { target.append(hint('请选择 history/states/*.txt 原生州文件。此页直接编辑完整州历史；其它文本仍可使用 AST／全文。')); return; }
+    const d = S.describe(f.content, f.path);
+    const basic = group('州根属性（不随历史作用域改变）');
+    basic.append(row(label('州 ID · 只读', input('nwState_id', scalar(d.fields.id), 'text', { readOnly: true }))), label('地图省份 provinces · 只读', e('textarea', undefined, { id: 'nwStateProvinces', value: d.provinces.join(' '), rows: 2, readOnly: true })), hint('此表单保留州 ID 与省份划分。地图拓扑、海岸和省份定义需由目标环境提供；不会根据省份编号推断海岸。'));
+    for (const [key, title] of [['name', '名称／本地化键'], ['manpower', '州人口'], ['state_category', '州类别 ID'], ['buildings_max_level_factor', '建筑等级因子'], ['impassable', '不可通行 yes／no']]) {
+      const field = key === 'impassable' ? select('nwState_' + key, [{ value: '', label: '未设置' }, { value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }], scalar(d.fields[key])) : input('nwState_' + key, scalar(d.fields[key]));
+      basic.append(row(label(title + ' · ' + key, field), button('应用', 'nwStateApply_' + key, () => change(text => S.setScalar(text, key, field.value)))));
+    }
+    target.append(basic);
+    const resourceLabels = { oil: '石油', aluminium: '铝', rubber: '橡胶', tungsten: '钨', steel: '钢', chromium: '铬' }, resources = group('州根资源');
+    for (const key of S.catalogs.resources) { const field = input('nwStateResource_' + key, d.resources[key] ?? ''); resources.append(row(label(resourceLabels[key] + ' · ' + key, field), button('应用', 'nwStateResourceApply_' + key, () => change(text => S.setResource(text, key, field.value))))); }
+    resources.append(hint('0 表示该原生资源项为零。自定义资源、变量和未覆盖字段继续保留，可在 AST／全文定位编辑。')); target.append(resources);
+    if (!d.historyScopes.length) { target.append(group('州历史', hint('此文件尚无 history 块。显式创建后可编辑归属和建筑；创建块不会自动补齐开局国家。'), button('添加空 history 块', 'nwStateCreateHistory', () => change(text => W.addStatement(text, S.describe(text).statePath, 'history', '{}'))))); return; }
+    let selected = d.historyScopes.find(x => x.indices.join('.') === state.stateHistory.join('.'));
+    if (!selected) selected = d.historyScopes[0]; state.stateHistory = selected.indices.slice();
+    const picker = select('nwStateHistoryScope', d.historyScopes.map(x => ({ value: x.indices.join('.'), label: x.label })), selected.indices.join('.'));
+    picker.onchange = () => { state.stateHistory = picker.value.split('.').map(Number); renderPanel(); };
+    target.append(group('州历史目标', label('明确选择开局／日期／条件分支', picker), hint('下列表单编辑所选作用域中的原生语句，不计算最终归属。重复日期按独立记录列出；国家 TAG 子块、limit 和未知块留在 AST／全文中。')));
+    const scope = selected.indices.slice(), history = W.getNode(f.content, scope).children, ownership = group('归属与控制');
+    for (const [key, title] of [['owner', '拥有者'], ['controller', '控制者']]) { const rows = history.filter(n => n.key === key), field = input('nwStateHistory_' + key, scalar(rows[0])); ownership.append(row(label(title + ' TAG · ' + key, field), button('应用', 'nwStateHistoryApply_' + key, () => change(text => S.setHistory(text, scope, key, countryTag(field.value)))))); if (rows.length > 1) ownership.append(hint(key + ' 存在重复条目，请在 AST 中明确选择。')); }
+    target.append(ownership);
+    const operations = ['add_core_of', 'remove_core_of', 'add_claim_by', 'remove_claim_by'], claims = group('核心与宣称 · 原始语句列表');
+    for (const [index, n] of history.entries()) if (operations.includes(n.key)) {
+      const at = scope.concat(index), tag = input('nwStateRelation_' + index, scalar(n));
+      claims.append(row(label(n.key + ' ' + n.op + ' · 行 ' + n.line, tag), button('应用 TAG', 'nwStateRelationApply_' + index, () => change(text => { const currentNode = W.getNode(text, at); if (currentNode.op !== '=' || currentNode.children || currentNode.prefix) throw Error('该记录需先在 AST 中修复为 = 标量。'); return W.setValue(text, at, countryTag(tag.value)); })), button('移除此条语句', 'nwStateRelationRemove_' + index, () => change(text => S.removeHistory(text, scope, at)))));
+    }
+    const command = select('nwStateRelationType', operations.map(value => ({ value, label: value })), 'add_core_of'), tag = input('nwStateRelationTag');
+    claims.append(row(label('原生操作', command), label('国家 TAG', tag), button('添加语句', 'nwStateRelationAdd', () => change(text => S.addHistory(text, scope, command.value, countryTag(tag.value))))), hint('移除一条语句和写入 remove_core_of／remove_claim_by 效果不同；请按目标开局逻辑选择。')); target.append(claims);
+    const existing = history.filter(n => n.key === 'buildings');
+    const buildingRows = existing.length === 1 && existing[0].children && !existing[0].prefix && existing[0].op === '=' ? existing[0].children : [];
+    if (existing.length > 1) target.append(hint('当前作用域 buildings 重复；表单保留原文并要求在 AST 中明确修复。'));
+    const stateBuildings = group('州级建筑');
+    for (const spec of S.catalogs.buildings.filter(x => x.scope === 'state')) { const value = input('nwStateBuilding_' + spec.key, scalar(buildingRows.find(n => n.key === spec.key))); stateBuildings.append(row(label(spec.label + ' · ' + spec.key, value), button('应用', 'nwStateBuildingApply_' + spec.key, () => change(text => S.setBuilding(text, scope, spec.key, value.value))))); }
+    stateBuildings.append(hint('等级 0–1000 为编辑器数值范围；参考游戏定义的较小上限会显示依赖提示。实际建筑槽位、解锁和 MOD 定义仍需核对。')); target.append(stateBuildings);
+    if (d.provinces.length) {
+      if (!d.provinces.includes(Number(state.province))) state.province = String(d.provinces[0]);
+      const province = select('nwStateProvince', d.provinces.map(value => ({ value, label: String(value) })), state.province); province.onchange = () => { state.province = province.value; renderPanel(); };
+      const provincial = group('省份级建筑', label('本州 provinces 中的目标省份', province));
+      const locations = buildingRows.filter(n => /^\d+$/.test(n.key || '') && Number(n.key) === Number(state.province)), provinceRows = locations.length === 1 && locations[0].children ? locations[0].children : [];
+      if (locations.length > 1) provincial.append(hint('该省份有多个数字别名建筑块；先在 AST 中明确修复。'));
+      for (const spec of S.catalogs.buildings.filter(x => x.scope === 'province')) { const value = input('nwProvinceBuilding_' + spec.key, scalar(provinceRows.find(n => n.key === spec.key))); provincial.append(row(label(spec.label + ' · ' + spec.key, value), button('应用', 'nwProvinceBuildingApply_' + spec.key, () => change(text => S.setBuilding(text, scope, spec.key, value.value, state.province))))); }
+      provincial.append(hint('海军基地使用所选省份，不推断海岸有效性。自定义建筑与其它省份语句仍按原文保留。')); target.append(provincial);
+    }
   }
   function renderPolitics(target, f, scope) {
     if (!/^history\/countries\//i.test(f.path)) target.append(hint('政治表单面向 history/countries 原生文件；当前路径请自行确认国家作用域。'));
@@ -147,9 +193,19 @@
     picker.onchange = draw; draw();
     target.append(hint('AST 按原生语句定位，包含未知字段和列表。修改值只替换该值的源文本；注释与未选字段不动。选择器最多显示 15000 条，完整内容始终保留。'), picker, preview, label('字段 key（所选语句改名，或新增字段）', key), label('原生值（标量、带引号字符串或 { 代码块 }）', value), row(button('应用字段 key', 'nwAstRename', () => { const at = indices(); if (!at.length) throw Error('请先选择语句。'); return change(text => W.renameNode(text, at, key.value.trim())); }), button('应用所选值', 'nwAstApply', () => { const at = indices(); if (!at.length) throw Error('请先选择语句。'); return change(text => W.setValue(text, at, value.value)); }), button('添加子字段', 'nwAstAdd', () => { const at = indices(); if (at.length && !W.getNode(current().content, at).children) throw Error('请选代码块或文件根。'); return change(text => W.addStatement(text, at, key.value.trim(), value.value)); }), button('删除所选语句', 'nwAstDelete', () => { const at = indices(); if (!at.length) throw Error('不能删除整个文件根；请用删除文件。'); return change(text => W.removeNode(text, at)); })));
   }
-  function renderSource(target, f) { target.replaceChildren(); const raw = e('textarea', undefined, { id: 'nwRaw', value: f.content, rows: 20, spellcheck: false }), pending = e('p', '', { id: 'nwRawPending' }); state.rawBase = f.content; state.rawDirty = false; raw.oninput = () => { state.rawDirty = raw.value !== state.rawBase; pending.textContent = state.rawDirty ? '全文尚未应用；切换文件／关闭／保存前会先校验并提交。' : ''; }; target.append(hint('编辑真实原生文本。代码块按语法检查；不执行脚本，不把自然语言变成游戏效果。整个文件与未知字段随工程保留。'), raw, pending, row(button('应用全文', 'nwRawApply', commitPending), button('撤销未应用全文', 'nwRawDiscard', () => { state.rawDirty = false; renderSource(target, current()); }))); }
-  function commitPending() { if (!state.rawDirty) return true; const f = current(), raw = $('nwRaw'); if (!f || !raw) return true; return protect(() => { if (isScript(f.path)) W.parseScript(raw.value, f.path); const content = raw.value, base = state.rawBase; const ok = editFiles(rows => { const target = rows.find(x => x.id === f.id); if (target.content !== base) throw Error('原文件已被其它操作更改；复制当前全文草稿后刷新。'); target.content = content; }, '原生全文已提交。'); if (ok) { state.rawDirty = false; state.rawBase = content; } return ok; }); }
-  function showDiagnostics() { if (!commitPending()) return; const result = W.inspectFiles(files()); const issues = [...(result.errors || []), ...(result.warnings || [])]; status((result.ok ? '原生语法与有限语义校验通过。' : '原生校验未通过。') + '\n' + issues.map(x => (x.path || '') + (x.line ? ':' + x.line : '') + ' [' + x.code + '] ' + x.message).join('\n') + '\nengineVerified=false', !result.ok); }
+  // Textarea normalizes line endings; map only the actual input diff back to exact source.
+  function exactRawEdit(original, value) {
+    let display = '', offsets = [0];
+    for (let i = 0; i < original.length;) { const c = original[i++]; if (c === '\r') { if (original[i] === '\n') i++; display += '\n'; } else display += c; offsets.push(i); }
+    if (display === value) return original;
+    let prefix = 0, suffix = 0; while (prefix < display.length && prefix < value.length && display[prefix] === value[prefix]) prefix++;
+    while (suffix < display.length - prefix && suffix < value.length - prefix && display[display.length - 1 - suffix] === value[value.length - 1 - suffix]) suffix++;
+    const newline = original.match(/\r\n|\r|\n/)?.[0] || '\n';
+    return original.slice(0, offsets[prefix]) + value.slice(prefix, value.length - suffix).replace(/\n/g, newline) + original.slice(offsets[display.length - suffix]);
+  }
+  function renderSource(target, f) { target.replaceChildren(); const raw = e('textarea', undefined, { id: 'nwRaw', value: f.content, rows: 20, spellcheck: false }), pending = e('p', '', { id: 'nwRawPending' }); state.rawBase = f.content; state.rawExact = f.content; state.rawDirty = false; raw.oninput = () => { state.rawExact = exactRawEdit(state.rawExact, raw.value); state.rawDirty = state.rawExact !== state.rawBase; pending.textContent = state.rawDirty ? '全文尚未应用；切换文件／关闭／保存前会先校验并提交。' : ''; }; target.append(hint('编辑真实原生文本。代码块按语法检查；不执行脚本，不把自然语言变成游戏效果。未改动部分的 BOM、CRLF、注释与未知字段按原文保留。'), raw, pending, row(button('应用全文', 'nwRawApply', commitPending), button('撤销未应用全文', 'nwRawDiscard', () => { state.rawDirty = false; renderSource(target, current()); }))); }
+  function commitPending() { if (!state.rawDirty) return true; const f = current(), raw = $('nwRaw'); if (!f || !raw) return true; return protect(() => { const content = state.rawExact, base = state.rawBase; if (isScript(f.path)) W.parseScript(content, f.path); const ok = editFiles(rows => { const target = rows.find(x => x.id === f.id); if (!target || target.content !== base) throw Error('原文件已被其它操作更改；复制当前全文草稿后刷新。'); target.content = content; }, '原生全文已提交。'); if (ok) { state.rawDirty = false; state.rawBase = content; state.rawExact = content; } return ok; }); }
+  function showDiagnostics() { if (!commitPending()) return; const result = W.inspectFiles(files()); const issues = [...(result.errors || []), ...(result.warnings || []), ...(result.stateWarnings || [])]; status((result.ok ? '原生语法与有限语义校验通过。' : '原生校验未通过。') + '\n' + issues.map(x => (x.path || '') + (x.line ? ':' + x.line : '') + ' [' + x.code + '] ' + x.message).join('\n') + '\nengineVerified=false', !result.ok); }
   async function previewDirectory() {
     const epoch = ++state.epoch; state.pending = null; $('nwImportApply').disabled = true; const chosen = [...$('nwDirectory').files]; if (!chosen.length) return;
     try { const maxFiles = 1100; if (chosen.length > maxFiles) throw Error('文件数超过 ' + maxFiles + '。'); let total = 0; const map = Object.create(null), paths = chosen.map(f => f.webkitRelativePath || f.name), first = paths[0].split('/')[0], strip = chosen.every((f, i) => f.webkitRelativePath && paths[i].startsWith(first + '/'));

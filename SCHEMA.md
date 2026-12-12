@@ -1,6 +1,6 @@
-# Focus Forge schema 2 / 核心接口 · 0.3.1-alpha
+# Focus Forge schema 2 / 核心接口 · 0.4.0-alpha
 
-这是零依赖纯 JavaScript 的有限结构化国策模型与原生文本工作区。浏览器使用 `globalThis.FocusForge`，Node 使用 `require('./core.js')`，两者为同一实现；浏览器须先加载 [native-workspace.js](native-workspace.js)，再加载 [core.js](core.js)。核心不读写磁盘、网络、游戏安装或存档；调用方负责 JSON 保存与下载。所有导出保持 `engineVerified: false`。结构化区仍是一国一树，原生文件可覆盖多个国家；这不代表已实现所有游戏字段的语义编辑或任意完整 MOD 导入。
+这是零依赖纯 JavaScript 的有限结构化国策模型与原生文本工作区。浏览器使用 `globalThis.FocusForge`，Node 使用 `require('./core.js')`，两者为同一实现；浏览器须先加载 [native-states.js](native-states.js)、[native-workspace.js](native-workspace.js)，再加载 [core.js](core.js)。核心不读写磁盘、网络、游戏安装或存档；调用方负责 JSON 保存与下载。所有导出保持 `engineVerified: false`。结构化区仍是一国一树，原生文件可覆盖多个国家；这不代表已实现所有游戏字段的语义编辑或任意完整 MOD 导入。
 
 ## API
 
@@ -83,9 +83,17 @@ zipStore(files)                       // -> Uint8Array；UTF-8、CRC32、STORE �
 
 0.3.1 不改变 schema 2／wrapper 3。旧原文的 `research_slots/stability/war_support/political_power` 原样保留并列 `native_opaque` 警告，不自动映射成已确认设值效果；它们也不会因为保存、导出或打开旧工程而改名／删除。作者须核对正确作用域后明确用 AST／全文修复；原生文件 ID、UID、路径与整份 `content` 合并单位保持不变，明确编辑产生普通新修订。
 
-专用 UI 编辑政治、外交、初始陆军、初始科技；其它已接收内容可用 AST／全文。数值表单将科学计数输入转换为普通十进制原生数值。编制改名同步所选作用域的部署引用，嵌套同名定义存在歧义时拒绝改名。日期／DLC 条件必须由用户选择正确作用域，工具不会评价开局分支。
+专用 UI 编辑政治、外交、初始陆军、初始科技、州与领土；其它已接收内容可用 AST／全文。数值表单将科学计数输入转换为普通十进制原生数值。编制改名同步所选作用域的部署引用，嵌套同名定义存在歧义时拒绝改名。日期／DLC 条件必须由用户选择正确作用域，工具不会评价开局分支。
 
 `native_shape`／`native_path` 是不可保存的结构错误；有限 `native_syntax`／`native_semantic` 错误可作为文档草稿保存修复，但会阻止编译和三方合并。全文输入尚未提交时先保留当前版本，语法未通过不自动应用。
+
+## 州与领土原文配置（0.4）
+
+州表单仍编辑 `nativeFiles[].content`，core schema 2／wrapper 3、稳定文件 UID 和整文件合并规则不变。五个州根属性、六资源、归属／控制／核心／宣称及十五种州／省份建筑采用明确的 history、日期或 IF 执行作用域；州 ID 和省份列表只读。未知块和未选文本保留，完整规则、模型界限与 API 见 [STATE-FORMAT.md](STATE-FORMAT.md)。
+
+当前 `validateProject` 和 `compileProject` 包含州错误与依赖警告。含州文件的新包生成 `focus-forge-state-workspace.json`，profile 为 `state-territory-v1`，依赖 JSON 增加 `stateValidationProfile/stateHistory`。完整包回导逐字核对全部配套文件和旁文件。
+
+`legacyPackageForVerification(project)` 仅为未标记历史内嵌包提供旧序列化识别；普通 UI 导出始终使用当前配置。历史包先精确比对，再按当前州规则复检；新发现的语义问题保留为草稿并阻止当前编译与合并。旧 schema 1 和非州包的序列化兼容性另有回归，历史测试记录不替代当前验证。
 
 ## 前置、互斥与可达性
 

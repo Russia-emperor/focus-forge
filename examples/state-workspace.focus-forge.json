@@ -1,0 +1,77 @@
+{
+  "format": "focus-forge-document",
+  "formatVersion": 3,
+  "lineage": {
+    "id": "ff_lineage_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_v",
+    "root": "ff_root_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_w"
+  },
+  "revision": "ff_rev_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_12_b85aa35a91541ee9052130034909e0e7ac3525b037132bf0466a53181dc5e2c0",
+  "ancestors": [],
+  "identities": {
+    "trees": [
+      {
+        "uid": "ff_tree_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_x",
+        "id": "native_workspace_tree"
+      }
+    ],
+    "focuses": [],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "uid": "ff_nativeFile_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_y",
+        "id": "native_file_1"
+      },
+      {
+        "uid": "ff_nativeFile_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_z",
+        "id": "native_file_2"
+      },
+      {
+        "uid": "ff_nativeFile_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_10",
+        "id": "native_file_3"
+      },
+      {
+        "uid": "ff_nativeFile_29af152390a7e2ef88c345f190e1f30a_mxkm2fyc_11",
+        "id": "native_file_4"
+      }
+    ]
+  },
+  "project": {
+    "schemaVersion": 2,
+    "id": "territory_sample",
+    "name": "Original territory workspace",
+    "tag": "AAA",
+    "notes": "",
+    "trees": [
+      {
+        "id": "native_workspace_tree",
+        "name": "Original territory workspace",
+        "nodes": []
+      }
+    ],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "id": "native_file_1",
+        "path": "history/states/900001-Forge-A.txt",
+        "content": "﻿# Original territory fixture; retain BOM and CRLF\r\nstate = {\r\n id = 900001\r\n name = \"FF_STATE_A\"\r\n manpower = 100000 # residents, not deployed troops\r\n state_category = rural\r\n buildings_max_level_factor = 1\r\n impassable = no\r\n resources = { oil = 1 aluminium = 2 rubber = 3 tungsten = 4 steel = 5 chromium = 6 ff_custom_resource = 7 }\r\n history = {\r\n  owner = AAA\r\n  controller = AAA\r\n  add_core_of = AAA\r\n  add_core_of = BBB\r\n  add_claim_by = BBB\r\n  buildings = { infrastructure = 2 industrial_complex = 1 900011 = { naval_base = 1 ff_unknown_building = yes } ff_custom_building = 3 }\r\n  1939.1.1 = { owner = BBB controller = BBB add_core_of = BBB ff_date_probe = first }\r\n  1939.1.1 = { add_claim_by = AAA ff_date_probe = second }\r\n  IF = { limit = { has_dlc = \"SelfAuthored\" } owner = AAA buildings = { arms_factory = 1 } ff_condition = keep }\r\n  AAA = { owner = not_a_state_tag ff_country_scope = keep }\r\n  ff_future = { owner = opaque buildings = { opaque = yes } }\r\n }\r\n provinces = { 900011 900012 }\r\n local_supplies = 0.5\r\n ff_unknown = { text = \"中文 😀\" nested = { retain = yes } }\r\n}\r\n"
+      },
+      {
+        "id": "native_file_2",
+        "path": "history/states/900002-Forge-B.txt",
+        "content": "# Original second territory\nstate={id=900002 name=\"FF_STATE_B\" manpower=200000 state_category=rural history={owner=BBB add_core_of=BBB buildings={infrastructure=1 900021={bunker=1}}} provinces={900021 900022}}\n"
+      },
+      {
+        "id": "native_file_3",
+        "path": "localisation/english/ff_territory_l_english.yml",
+        "content": "﻿l_english:\n FF_STATE_A:0 \"Original territory A\"\n FF_STATE_B:0 \"Original territory B\"\n"
+      },
+      {
+        "id": "native_file_4",
+        "path": "localisation/simp_chinese/ff_territory_l_simp_chinese.yml",
+        "content": "﻿l_simp_chinese:\n FF_STATE_A:0 \"原创州甲\"\n FF_STATE_B:0 \"原创州乙\"\n"
+      }
+    ]
+  }
+}

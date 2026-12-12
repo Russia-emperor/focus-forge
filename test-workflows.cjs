@@ -19,7 +19,7 @@ const downloads = path.join(OUT, 'downloads');
 const fixtureDir = path.join(OUT, 'fixtures');
 const profile = path.join(OUT, 'owned-browser-profile');
 const EXE = process.env.FOCUS_FORGE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const FUNCTION_FILES = ['index.html', 'core.js', 'project.js', 'native-import.js', 'app.js', 'workflow-ui.js', 'native-workspace.js', 'native-ui.js', 'style.css'];
+const FUNCTION_FILES = ['index.html', 'core.js', 'project.js', 'native-import.js', 'app.js', 'workflow-ui.js', 'native-states.js','native-workspace.js', 'native-ui.js', 'style.css','FAQ.html'];
 fs.mkdirSync(downloads, { recursive: true });
 fs.mkdirSync(fixtureDir, { recursive: true });
 const startedAt = new Date().toISOString();

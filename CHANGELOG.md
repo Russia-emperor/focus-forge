@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0-alpha — state and territory source editing
+
+- Adds source-preserving state forms for five root properties, six resources, owner/controller, individual core/claim commands, eleven state-level and four province-level building types. State IDs and province lists remain read-only; dates and conditions are explicit scopes rather than computed effective ownership.
+- Adds state ID/province collision checks, assignment and shape validation, calendar checks, building-scope checks, reference-limit warnings, and opaque handling for unknown/TAG blocks. Unknown source, comments, BOM and CRLF remain intact.
+- Keeps schema 2, wrapper format 3, stable native-file UIDs and whole-file merge. New state packages carry a versioned `focus-forge-state-workspace.json` sidecar; historical unmarked packages are byte-checked with the legacy serializer and then revalidated under current rules.
+- Adds original state fixtures, portable historical-compatibility evidence, 24 state unit checks and 47 state-browser checks. `engineVerified=false`; publication and engine verification remain separate gates.
+
 ## 0.3.1-alpha — correct country-history setters
 
 - Corrects country-number forms and finite checks to use `set_research_slots`, `set_stability`, `set_war_support`, and `set_political_power`; `capital` stays unchanged. These are country-history setters, separate from focus increase effects and trigger conditions.

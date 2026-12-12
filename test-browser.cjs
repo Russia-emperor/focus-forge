@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:chil
 const OUT=path.resolve(process.env.FOCUS_FORGE_TEST_OUT||path.join(__dirname,'test-results'),'browser-'+new Date().toISOString().replace(/[:.]/g,'-'));
 fs.mkdirSync(OUT,{recursive:true});const downloads=path.join(OUT,'downloads');fs.mkdirSync(downloads);
 const profile=path.join(OUT,'owned-browser-profile'),EXE=process.env.FOCUS_FORGE_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const functionalFiles=['index.html','app.js','core.js','project.js','native-import.js','workflow-ui.js','native-workspace.js','native-ui.js','style.css','FAQ.html'];
+const functionalFiles=['index.html','app.js','core.js','project.js','native-import.js','workflow-ui.js','native-states.js','native-workspace.js','native-ui.js','style.css','FAQ.html'];
 const sourceHashes=()=>Object.fromEntries(functionalFiles.map(n=>[n,crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,n))).digest('hex')]));
 const initialHashes=sourceHashes();
 const checks=[],errors=[],requests=[];let child,browser,page,helpPage;const delay=ms=>new Promise(r=>setTimeout(r,ms));

@@ -1,8 +1,8 @@
 # Focus Forge · 国策工坊
 
-**离线优先的 Hearts of Iron IV 国策与原生文本编辑器。** 可设计一棵结构化国策树，也可在同一工程内编辑多国政治、外交、初始陆军和初始科技文件，保存工程并导出原生补丁。
+**离线优先的 Hearts of Iron IV 国策与原生文本编辑器。** 可设计一棵结构化国策树，也可在同一工程内编辑多国政治、外交、初始陆军、初始科技及州领土文件，保存工程并导出原生补丁。
 
-**0.3.1-alpha · 开发预览。** 核心为 `schemaVersion: 2`，保存文档为 `formatVersion: 3`；所有导出保持 `engineVerified: false`。**“所有游戏内容”尚未完全覆盖**：四类优先内容有专用表单，其它受支持的 UTF-8 原生文件可用 AST／全文编辑，但没有全部字段的语义表单或完整 MOD 兼容保证。独立工具与 Terra Dawn 自用编辑器及其 MOD 数据分开交付。
+**0.4.0-alpha · 开发预览。** 核心为 `schemaVersion: 2`，保存文档为 `formatVersion: 3`；所有导出保持 `engineVerified: false`。**“所有游戏内容”尚未完全覆盖**：国家四类优先内容及州领土有专用表单，其它受支持的 UTF-8 原生文件可用 AST／全文编辑，但没有全部字段的语义表单或完整 MOD 兼容保证。独立工具与 Terra Dawn 自用编辑器及其 MOD 数据分开交付。
 
 ## 下载与启动
 
@@ -33,11 +33,14 @@
 | 国家政治 | 首都州、科研槽、稳定度、战争支持度、政治点；执政党、选举日期／周期／开关、政党支持率；初始法律／精神／人物招募和顾问任免引用；OOB 引用 | 完整人物、法律、意识形态和其它政治系统定义；头像与其它二进制素材 |
 | 外交关系 | 保障独立、军事通行、外交条约启停、阵营加入／创建、关系修正、自治关系 | 国家／阵营模板／修正／自治等级定义及复杂外交规则；引用存在性和运行时方向须在目标环境核验 |
 | 初始军队 | OOB 陆军编制、营与支援连坐标、部署师名称／编制／位置省份／经验／装备／人力因子；批量增加真实 `division` 条目 | 海军、空军、装备变体及复杂 OOB 的语义表单；兵种、装备和省份定义 |
+| 州与领土 | 人口、名称键、类别、建筑因子、不可通行、六资源；明确历史作用域内的归属／控制／核心／宣称；州级与省份级建筑 | 州 ID／省份划分只读，无地图绘制、胜利点表单或全依赖数据库，见 [STATE-FORMAT.md](STATE-FORMAT.md) |
 | 初始科技 | `set_technology` 的 ID 与整数等级 0–100；通常 1 表示解锁，0 写入未解锁／撤销等级 | 科技树定义、图示、前置和装备模型；动态科技块保留，可在 AST／全文修改 |
 
 0.3.1 的国家数值表单使用原生设值命令：科研槽 `set_research_slots`、稳定度 `set_stability`、战争支持度 `set_war_support`、政治点 `set_political_power`；首都仍为 `capital`。稳定度与战争支持度按实际原生 history 使用 0–1。表单只读取并修改这些正确命令，不会把旧文本中的 `research_slots/stability/war_support/political_power` 自动改名或删除；这些未知／旧标识保留并列 `native_opaque` 警告，不当作已确认的设值效果。旧工程需要创作者核对作用域后明确用 AST／全文修正，schema 2／wrapper 3 及原生文件 UID 保持兼容。
 
 同一作用域的重复字段不会猜测替换，请用 AST 明确选择条目。OOB 编制改名同步所选作用域中的部署引用；遇到嵌套同名定义会拒绝歧义改名。源文件未知字段、注释、BOM、CRLF 和重复块随工程保存；局部修改保留未选中文本。有限语法／数值检查不能证明所有原生命令语义正确。范围清单与验收要求见 [COVERAGE.md](COVERAGE.md)。
+
+州表单固定编辑州根属性，归属和建筑另选开局／日期／条件分支，不计算最终归属。完整州文件同路径覆盖，须先导入完整目标基底。新州包附 `focus-forge-state-workspace.json` 校验旁文件；旧包精确核对后按当前规则重检，新发现的语义问题保留为草稿。schema 2／wrapper 3 及稳定文件 UID 不变。
 
 ## 工程、恢复与备注
 
@@ -77,7 +80,7 @@
 | 启动／完成效果 | 政治点、稳定度、战争支持度、六类州资源、精神增删替换、按本工程编制脚本生成师 |
 | 国家精神／师编制 | 有限原生修正、营与支援连白名单，精确结构和引用检查 |
 | 持久化与导出 | schema 1／wrapper 2 迁移至 schema 2／wrapper 3；双槽恢复、备注、显式三方合并、严格导入与原生工作区、标准 STORE ZIP |
-| 多国原生内容 | 四类专用表单；其它已接收文本的 AST／全文编辑和原路径导出，详见上表 |
+| 多国原生内容 | 国家四类与州领土专用表单；其它已接收文本的 AST／全文编辑和原路径导出，详见上表 |
 
 - 六类资源是石油、铝、橡胶、钨、钢、铬。国策的有限效果目录未自动扩展为所有命令；科研槽、外交和科技的国家历史编辑使用独立原生工作区。
 - 结构化画布仍编辑一个已有国家的一棵树，修改顶部 TAG 不会自动创建国家、领土、旗帜或剧本。原生工作区可存放多个国家、多棵原生树的文本，但没有完整国家／地图创建向导或任意完整 MOD 保证。
@@ -88,11 +91,14 @@
 
 精确核心模型见 [SCHEMA.md](SCHEMA.md)，原生证据边界见 [native-evidence.md](native-evidence.md)。[国策示例](examples/civic-demo.focus-forge.json) 与 [国家工作区示例](examples/country-workspace.focus-forge.json) 都是自有教学数据。后者的 `AAA`、`BBB` 为虚构 TAG，不能当作原版现有国家历史直接安装；国家、州、省份、兵种及其它外部定义仍由目标环境提供。
 
+[州工作区示例](examples/state-workspace.focus-forge.json) 使用原创虚构州、省份和国家，缺实际地图与类别定义，包含原文保留探针，只用于编辑和往返演示。
+
 ## 开发与复现
 
 Node.js 22+；无 npm 依赖，无前端构建步骤。进入此独立目录运行：
 
 ```powershell
+node --check native-states.js
 node --check native-workspace.js
 node --check core.js
 node --check project.js
@@ -105,14 +111,16 @@ node test-project.cjs
 node test-project-v3.cjs
 node test-native-import.cjs
 node test-country.cjs
+node test-state.cjs
 node test-browser.cjs
 node test-workflows.cjs
 node test-country-browser.cjs
+node test-state-browser.cjs
 ```
 
 浏览器测试使用自己的无头进程和隔离临时 profile，不连接日常浏览器；通过 `FOCUS_FORGE_BROWSER` 指定 Edge/Chromium 可执行文件。默认 Windows Edge 路径，报告默认写入被忽略的本地测试目录。测试使用的本机 CDP 接口不是工具的网络依赖。
 
-- 当前 0.3.1 的测试与未验证边界见 [0.3.1 测试证据](TESTED-0.3.1.md)，本次修复的最终状态以该报告为准；原样保留的 [0.3.0 记录](TESTED-0.3.0.md) 和 [更早记录](TESTED.md) 不构成本次修复的通过证明。
+- 当前结果见 [0.4 测试证据](TESTED-0.4.0.md)。州校验旁文件及旧包规则见 [STATE-FORMAT.md](STATE-FORMAT.md)；[0.3.1 记录](TESTED-0.3.1.md)、原样保留的 [0.3.0 记录](TESTED-0.3.0.md) 和 [更早记录](TESTED.md) 不构成本次修复的通过证明。
 - 贡献与安全：[CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md)。
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)。
 

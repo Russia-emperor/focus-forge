@@ -50,7 +50,7 @@ const plan = F.planMerge(base, localBranch, incomingBranch);
 const merged = F.applyMerge(plan, choices);
 ```
 
-In the browser load [native-workspace.js](native-workspace.js), [core.js](core.js), and then [project.js](project.js).
+In the browser load [native-states.js](native-states.js), [native-workspace.js](native-workspace.js), [core.js](core.js), and then [project.js](project.js).
 
 - `newDocument(project)` validates the supported core shape, migrates it to schema 2 if needed, and creates a new lineage and stable identities.
 - `importDocument(value)` accepts wrapper v3, legacy wrapper v2, or raw core schema 1/2. Raw core projects always receive a **new** lineage; matching text IDs do not imply shared history.
@@ -78,6 +78,12 @@ The core compiler still accepts exact schema 1 to verify historical embedded nat
 The country-number form correction keeps core schema 2 and wrapper format 3. Forms read/update `set_research_slots`, `set_stability`, `set_war_support`, and `set_political_power`; `capital` is unchanged. Existing source identifiers `research_slots/stability/war_support/political_power` are preserved with `native_opaque` warnings, not silently treated as canonical setters.
 
 Loading, saving or exporting an old document does not rename/delete those source identifiers or regenerate native file IDs, UIDs or paths. The creator must inspect the correct execution scope and explicitly repair intended commands through AST/full-source editing. Such an edit changes normal native `content`, creates a regular reconciled revision and follows the same whole-file conflict rules. Do not manually edit wrapper JSON or hashes to disguise a changed source as its old revision. The unchanged [0.3.0 evidence](TESTED-0.3.0.md) does not validate this correction; see [0.3.1 evidence](TESTED-0.3.1.md) for the current verification state.
+
+## 0.4 state and territory compatibility
+
+State forms edit the existing authoritative `nativeFiles[].content`. Core schema 2, wrapper format 3, file IDs, stable UIDs, paths and whole-file merge rules remain unchanged. State IDs and province lists are read-only in the forms. Saving/reopening does not rebuild native source from a reduced model; unknown source, comments, BOM and untouched line endings remain intact.
+
+New native state packages carry `focus-forge-state-workspace.json`, an exact compiler-profile sidecar rather than a wrapper field. Historical unmarked packages first match the historical serializer byte-for-byte, then undergo current state validation. Newly diagnosed errors remain repairable draft content and block current compile/merge. Native-package import still creates a new lineage; open the saved wrapper document to continue original branches. See [STATE-FORMAT](STATE-FORMAT.md) and [0.4 evidence](TESTED-0.4.0.md).
 
 ## Merge rules
 

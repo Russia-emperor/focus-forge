@@ -1,19 +1,20 @@
 'use strict';
 // Independent STORE ZIP reader: does not import the compiler or ZIP writer.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), assert = require('node:assert/strict');
-const VERSION = '0.3.1-alpha', PREFIX = 'focus-forge-' + VERSION + '/';
+const VERSION = '0.4.0-alpha', PREFIX = 'focus-forge-' + VERSION + '/';
 // Deliberately explicit: adding a release file requires reviewing both allowlists.
 const ALLOWED = [
   'index.html', 'app.js', 'style.css', 'core.js', 'project.js',
-  'native-import.js', 'workflow-ui.js', 'native-workspace.js', 'native-ui.js',
-  'README.md', 'FAQ.html', 'LICENSE', 'TESTED.md', 'TESTED-0.3.0.md', 'TESTED-0.3.1.md', 'COVERAGE.md',
+  'native-import.js', 'workflow-ui.js', 'native-states.js', 'native-workspace.js', 'native-ui.js',
+  'README.md', 'FAQ.html', 'LICENSE', 'TESTED.md', 'TESTED-0.3.0.md', 'TESTED-0.3.1.md', 'TESTED-0.4.0.md', 'COVERAGE.md', 'STATE-FORMAT.md',
   'SCHEMA.md', 'PROJECT-FORMAT.md', 'IMPORT-FORMAT.md', 'native-evidence.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
   'test-core.cjs', 'test-project.cjs', 'test-project-v3.cjs', 'test-native-import.cjs',
-  'test-browser.cjs', 'test-workflows.cjs', 'test-country.cjs', 'test-country-browser.cjs',
+  'test-browser.cjs', 'test-workflows.cjs', 'test-country.cjs', 'test-country-browser.cjs', 'test-state.cjs', 'test-state-browser.cjs',
+  'test-fixtures/state-legacy-v031.json',
   'package.cjs', 'verify-release.cjs',
   'Open-Focus-Forge.cmd', '.gitignore', '.gitattributes', '.github/workflows/test.yml',
-  'examples/civic-demo.focus-forge.json', 'examples/country-workspace.focus-forge.json',
+  'examples/civic-demo.focus-forge.json', 'examples/country-workspace.focus-forge.json', 'examples/state-workspace.focus-forge.json',
   'examples/import-hand-authored.focus.txt', 'examples/import-hand-authored-ideas.txt',
   'examples/import-l_english.yml', 'examples/import-l_simp_chinese.yml'
 ];
