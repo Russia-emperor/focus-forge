@@ -1,12 +1,12 @@
 /* Focus Forge: dependency-free, fail-closed HOI4 focus patch compiler. */
 (function (root, factory) {
   'use strict';
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./native-workspace.js') : root.FocusForgeWorkspace);
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.FocusForge = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Workspace) {
   'use strict';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
   const field = (key, label, type, extra) => Object.assign({ key, label, type }, extra || {});
   const OPS = ['>=', '>', '<=', '<', '='];
   const resources = [
@@ -121,7 +121,7 @@
     const name = own(options, 'name') ? options.name : '新国策工程';
     const result = {
       schemaVersion: SCHEMA_VERSION, id, name, tag: own(options, 'tag') ? options.tag : 'TAG', notes: '',
-      trees: [{ id: own(options, 'treeId') ? options.treeId : (typeof id === 'string' ? id.slice(0, 59) + '_tree' : 'invalid_tree'), name, nodes: [] }], ideas: [], templates: []
+      trees: [{ id: own(options, 'treeId') ? options.treeId : (typeof id === 'string' ? id.slice(0, 59) + '_tree' : 'invalid_tree'), name, nodes: [] }], ideas: [], templates: [], nativeFiles: []
     };
     const validation = validateProject(result);
     if (!validation.ok) throw invalid(validation.errors);
@@ -183,8 +183,18 @@
       for (const key of Reflect.ownKeys(value)) if (key !== 'length' && (typeof key !== 'string' || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length)) issue(path + '.' + String(key), 'unknown', 'Array properties are not allowed.');
       return true;
     }
-    if (!object(project, '$', projectKeys)) return { ok: false, errors, warnings };
-    if (project.schemaVersion !== SCHEMA_VERSION) issue('$.schemaVersion', 'version', 'Only schemaVersion 1 is accepted.');
+    const version = Object.getOwnPropertyDescriptor(project || {}, 'schemaVersion');
+    const current = version && !version.get && !version.set && version.value === 2;
+    if (!object(project, '$', current ? projectKeys.concat('nativeFiles') : projectKeys)) return { ok: false, errors, warnings };
+    if (![1, 2].includes(project.schemaVersion)) issue('$.schemaVersion', 'version', 'Only schemaVersion 1 or 2 is accepted.');
+    if (current) {
+      if (!Workspace) issue('$.nativeFiles', 'native_shape', 'Native workspace module is required.');
+      else if (list(project.nativeFiles, '$.nativeFiles', Workspace.limits.files)) {
+        const native = Workspace.inspectFiles(project.nativeFiles);
+        for (const e of native.errors) issue(e.path, e.code, 'Line ' + e.line + ': ' + e.message);
+        warnings.push(...native.warnings);
+      }
+    }
     id(project.id, '$.id'); text(project.name, '$.name', 160, true); text(project.notes, '$.notes', 20000);
     if (typeof project.tag !== 'string' || !/^[A-Z][A-Z0-9]{2}$/.test(project.tag)) issue('$.tag', 'tag', 'Country tag must be three uppercase ASCII letters/digits, beginning with a letter.');
     const allIds = new Map(), focusById = new Map(), ideaIds = new Set(), templateIds = new Set(), references = [];
@@ -400,6 +410,23 @@
         if (!result) issue(path + '.prerequisites', 'unreachable', 'No exclusion-compatible completion path satisfies every prerequisite OR group and completed-focus condition.');
       }
     }
+    if (current && Workspace && Array.isArray(project.nativeFiles)) {
+      const typed = { tree: new Set(nodes.length ? project.trees.map(t => t.id) : []), focus: new Set(nodes.map(n => n.id)), idea: ideaIds };
+      for (const file of project.nativeFiles) {
+        if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') continue;
+        const collision = (kind, id, line) => { if (typed[kind].has(id)) issue(file.path, 'native_semantic', 'Line ' + line + ': Native ' + kind + ' definition ' + id + ' conflicts with a structured definition. Keep one authoritative definition or rename it explicitly.'); };
+        try {
+          if (/^common\/national_focus\/.*\.txt$/i.test(file.path)) {
+            for (const tree of Workspace.parseScript(file.content, file.path).filter(n => n.key === 'focus_tree' && n.children)) {
+              for (const value of tree.children.filter(n => n.key === 'id' && !n.children)) collision('tree', value.value, value.line);
+              for (const focus of tree.children.filter(n => ['focus','shared_focus'].includes(n.key) && n.children)) for (const value of focus.children.filter(n => n.key === 'id' && !n.children)) collision('focus', value.value, value.line);
+            }
+          } else if (/^common\/ideas\/.*\.txt$/i.test(file.path)) {
+            for (const root of Workspace.parseScript(file.content, file.path).filter(n => n.key === 'ideas' && n.children)) for (const category of root.children.filter(n => n.children)) for (const idea of category.children.filter(n => n.children)) collision('idea', idea.key, idea.line);
+          }
+        } catch (error) { /* Native syntax errors are already reported by inspectFiles. */ }
+      }
+    }
     return { ok: errors.length === 0, errors, warnings };
   }
   const nativeNumber = value => {
@@ -438,7 +465,7 @@
     const checked = validateProject(project);
     if (!checked.ok) throw invalid(checked.errors);
     const tree = project.trees[0];
-    if (!tree.nodes.length) throw invalid([{ path: '$.trees[0].nodes', code: 'empty_tree', message: 'Add at least one focus before exporting a playable patch. Empty projects can still be saved as JSON.' }]);
+    if (!tree.nodes.length && !(project.schemaVersion === 2 && project.nativeFiles.length)) throw invalid([{ path: '$.trees[0].nodes', code: 'empty_tree', message: 'Add at least one focus before exporting a playable patch. Empty projects can still be saved as JSON.' }]);
     const warnings = checked.warnings.slice();
     const warning = (path, code, message) => { if (!warnings.some(w => w.code === code && w.path === path)) warnings.push({ path, code, message }); };
     warning('$', 'engine_unverified', 'Static native syntax adapter only. No game process was launched; engineVerified is false.');
@@ -448,7 +475,7 @@
     const templateEffect = t => 'ff_' + project.id + '_' + t.id + '_ensure_template';
     const templateFlag = t => 'ff_' + project.id + '_' + t.id + '_template_defined';
     const templateById = new Map(project.templates.map(t => [t.id, t]));
-    const sourceHeader = '# Generated by Focus Forge, schema 1. Static export; NOT engine verified.\n';
+    const sourceHeader = '# Generated by Focus Forge, schema ' + project.schemaVersion + '. Static export; NOT engine verified.\n';
     function renderEffect(action, path) {
       switch (action.type) {
         case 'politicalPower': return ['add_political_power = ' + nativeNumber(action.value)];
@@ -469,7 +496,7 @@
         default: throw new Error('Internal compiler error: unvalidated effect.');
       }
     }
-    const focus = [sourceHeader.trimEnd(), 'focus_tree = {', '  id = ' + tree.id, '  country = {', '    factor = 10', '    modifier = { add = 100 tag = ' + project.tag + ' }', '    modifier = { factor = 0 NOT = { tag = ' + project.tag + ' } }', '  }', '  default = no', '  reset_on_civilwar = no', '  initial_show_position = { focus = ' + tree.nodes[0].id + ' }'];
+    const focus = [sourceHeader.trimEnd(), 'focus_tree = {', '  id = ' + tree.id, '  country = {', '    factor = 10', '    modifier = { add = 100 tag = ' + project.tag + ' }', '    modifier = { factor = 0 NOT = { tag = ' + project.tag + ' } }', '  }', '  default = no', '  reset_on_civilwar = no', '  initial_show_position = { focus = ' + (tree.nodes[0]?.id || tree.id) + ' }'];
     for (let ni = 0; ni < tree.nodes.length; ni++) {
       const node = tree.nodes[ni], path = '$.trees[0].nodes[' + ni + ']';
       focus.push('', '  focus = {', '    id = ' + node.id, '    icon = ' + node.icon, '    x = ' + node.x, '    y = ' + node.y, '    cost = ' + nativeNumber(node.cost));
@@ -491,11 +518,11 @@
     }
     focus.push('}', '');
     const files = {};
-    const add = (relative, text) => { files[folder + '/' + relative] = text; };
+    const add = (relative, text) => { const path = folder + '/' + relative; if (Object.keys(files).some(p => p.toLowerCase() === path.toLowerCase())) throw invalid([{ path: relative, code: 'native_path', message: 'Native path collides with a generated file.' }]); files[path] = text; };
     const descriptor = 'version="1.0.0"\ntags={ "National Focuses" }\nname=' + quote(singleLine(project.name)) + '\nsupported_version="1.20.*"\n';
     add('descriptor.mod', descriptor);
     files[folder + '.mod'] = descriptor + 'path="mod/' + folder + '"\n';
-    add('common/national_focus/' + folder + '.txt', focus.join('\n'));
+    if (tree.nodes.length) add('common/national_focus/' + folder + '.txt', focus.join('\n'));
     if (project.ideas.length) {
       const ideaLines = [sourceHeader.trimEnd(), 'ideas = {', '  country = {'];
       for (const idea of project.ideas) {
@@ -533,14 +560,30 @@
       for (const idea of project.ideas) { loc(idea.id, idea.name); loc(idea.id + '_desc', idea.description); }
       add('localisation/' + language + '/' + folder + '_l_' + language + '.yml', rows.join('\n') + '\n');
     }
+    if (project.schemaVersion === 2) {
+      for (const file of project.nativeFiles) {
+        if (file.path === 'descriptor.mod') {
+          files[folder + '/descriptor.mod'] = file.content;
+          const paths = Workspace.parseScript(file.content, file.path).map((node, index) => ({ node, index })).filter(x => x.node.key === 'path');
+          if (paths.length > 1) throw invalid([{ path: file.path, code: 'native_semantic', message: 'Descriptor has multiple root path fields; choose the intended one in the AST before exporting.' }]);
+          files[folder + '.mod'] = paths.length ? Workspace.setValue(file.content, [paths[0].index], quote('mod/' + folder)) : Workspace.addStatement(file.content, [], 'path', quote('mod/' + folder));
+        }
+        else add(file.path, file.content);
+      }
+      if (project.nativeFiles.length) warning('$.nativeFiles', 'native_workspace', 'Imported native UTF-8 files are emitted at their original paths without removing unknown content. Country history and OOB files must be complete target-environment baselines. Only text/finite static checks; no claim of complete MOD or game verification.');
+    }
     add('focus-forge-project.json', JSON.stringify(project, null, 2) + '\n');
     const dependencies = {
-      schemaVersion: 1, engineVerified: false, countryTag: project.tag, focusTree: tree.id,
+      schemaVersion: project.schemaVersion, engineVerified: false, countryTag: project.tag, focusTree: tree.id,
       declaredIdeas: project.ideas.map(i => i.id), declaredTemplates: project.templates.map(t => ({ id: t.id, nativeName: templateName(t), initializer: templateEffect(t) })),
       stateIds: Array.from(new Set(tree.nodes.flatMap(n => n.selectEffects.concat(n.effects, n.available).filter(a => own(a, 'stateId')).map(a => a.stateId)))).sort((a, b) => a - b),
       unitKeys: Array.from(new Set(project.templates.flatMap(t => t.regiments.concat(t.support).map(c => c.unit)))).sort(),
       icons: Array.from(new Set(tree.nodes.map(n => n.icon))).sort(), warnings
     };
+    if (project.schemaVersion === 2) {
+      dependencies.nativeFiles = project.nativeFiles.map(f => ({ id: f.id, path: f.path }));
+      dependencies.countryHistory = Workspace.inspectFiles(project.nativeFiles).countries;
+    }
     add('focus-forge-dependencies.json', JSON.stringify(dependencies, null, 2) + '\n');
     files['README-focus-forge.txt'] = [
       'Focus Forge playable patch / 静态国策补丁',
@@ -551,8 +594,8 @@
       '3. 启动器加入播放集，按目标游戏/主 MOD 配置依赖与加载顺序；建议新开局验证 ' + project.tag + '。',
       '4. 如已有 MOD 为同国选择更高权重国策树，本补丁可能不能胜出；不要把静态导出理解为引擎验证。',
       '', '边界 / Dependencies:',
-      '- Only one EXISTING country and one tree. No country/map/history/scenario creation; target tag and state IDs must exist.',
-      '- No replace_path and no base-game content or images are bundled. Icons, units, equipment and technologies come from the target game/mod.',
+      ...(project.schemaVersion === 1 ? ['- Only one EXISTING country and one tree. No country/map/history/scenario creation; target tag and state IDs must exist.'] : ['- The structured focus model targets one EXISTING country/tree. Native workspace can contain multiple countries and game text files at their original paths.', '- Native history is complete-file replacement, not a merge with installed game data. Preserve full baselines; all required tags, states, characters, unit keys, technologies, assets and DLC must exist in the target environment.']),
+      ...(project.schemaVersion === 1 ? ['- No replace_path and no base-game content or images are bundled. Icons, units, equipment and technologies come from the target game/mod.'] : ['- No base-game content or images are bundled. Original user-imported descriptor fields, including dependencies/replace_path if present, are preserved. Review them before installing.']),
       '- prerequisite outer groups are AND; focus entries inside one group are OR. All available conditions are AND.',
       '- Idea definitions and guarded country-scope template initializers are bundled; all object references resolve within this project.',
       '- Resource additions and create_unit require the country to own AND control the requested state at execution time; otherwise skip.',
@@ -642,5 +685,11 @@
     u32(centralOffset + 12, centralSize); u32(centralOffset + 16, offset); u16(centralOffset + 20, 0);
     return archive;
   }
-  return Object.freeze({ schemaVersion: SCHEMA_VERSION, createProject, addFocus, validateProject, compileProject, zipStore, catalogs, effects, conditions, modifiers, units, resources, icons });
+  function migrateProject(value) {
+    const checked = validateProject(value);
+    const hard = checked.errors.filter(e => ['type','unknown','unknown_type','required','version','range','id','tag','cardinality','duplicate','enum','text','native_shape','native_path'].includes(e.code));
+    if (hard.length) throw invalid(hard);
+    const result = copy(value); if (result.schemaVersion === 1) { result.schemaVersion = 2; result.nativeFiles = []; } return result;
+  }
+  return Object.freeze({ schemaVersion: SCHEMA_VERSION, migrateProject, createProject, addFocus, validateProject, compileProject, zipStore, catalogs, effects, conditions, modifiers, units, resources, icons });
 });

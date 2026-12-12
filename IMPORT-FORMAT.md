@@ -1,18 +1,22 @@
-# 有限原生文件导入格式 · 0.2.0-alpha
+# 原生文件导入格式 · 0.3.0-alpha
 
-导入器的目的是把一个**完整且可无损表示**的受支持小工程转换为 Focus Forge 工程草稿；它不是通用 Clausewitz parser、MOD 合并器或引擎验证器。所有路径均相对于用户明确选择的解压目录。内部 API `FocusForgeNative.inspectNativeFiles(files, options)` 只收相对 POSIX 路径到 UTF-8 文本的普通对象，不访问文件系统、网络、游戏或存档；调用方另行负责文件选择。返回对象包含 `ok`、`project`（失败时恒为 `null`）、带路径/行号的 `errors`、`warnings`、`unsupported`、`sourceFiles` 和 `engineVerified: false`。
+[导入器](native-import.js) 的 `FocusForgeNative.inspectNativeFiles(files, options)` 接收相对 POSIX 路径到 UTF-8 文本的普通对象，不访问文件系统、网络、游戏或存档。调用方负责选择和解码文件。返回值含 `ok`、`project`（失败时为 `null`）、带路径／行号的 `errors`、`warnings`、`unsupported`、`sourceFiles` 和 `engineVerified: false`。
 
-## 两种互斥的输入模式
+默认 `options.mode` 为 `strict`；只有明确传入 `mode: 'workspace'` 才使用保留原文的工作区模式。其余可选字段为 `id/name/tag/treeId`，未知选项拒绝。浏览器须先加载 [native-workspace.js](native-workspace.js)、[core.js](core.js)，再加载 [native-import.js](native-import.js)。**成功导入不表示所有脚本语义有效，也不表示游戏实测通过。**
 
-### A. Focus Forge 完整生成目录
+## A. 完整 Focus Forge 导出包
 
-最可靠方式是解压本工具导出的 MOD 包，然后在“导入原生文件”中选择**整个 MOD 根目录**。也可选择 MOD 内实际生成内容目录（含 `focus-forge-project.json`）。目录选择会剥离用户选中的那一层名称，但保留其余相对目录。
+先解压 MOD ZIP，然后在顶部“导入原生文件”选择整个导出目录，也可选择内部实际内容目录（含内嵌工程 JSON）。目录选择只剥离用户选中的最外一层名称，其余路径保持原样。
 
-目录必须包含 `focus-forge-project.json`。导入器会用核心校验该数据、重新编译，并逐文件逐字比对本工具应生成的原生脚本、本地化、描述文件及依赖文件。少文件、多文件、内容修改或生成器版本内容不一致均拒绝；不能只凭内嵌 JSON 信任输入。完整包中的精神和师编制可以依此方式往返。
+任何模式发现 `focus-forge-project.json` 时，都优先走完整包验证：核心校验内嵌 schema 1／2，重新编译，并逐文件逐字比对应有的原生脚本、本地化、描述文件及依赖文件。缺文件、额外文件、改过内容或生成器内容不一致均拒绝。不能仅凭内嵌 JSON 信任输入，也不会忽略额外内容来制造成功。
 
-### B. 手写原生支持子集
+顶部完整导入恢复结构化国策／精神／编制和原生文件，预览后显式替换当前工程，替换可撤销。它使用新谱系：原生包嵌入 core JSON，不含保存包装文档的 UID／祖先历史；继续可合并分支应打开原 wrapper 工程 JSON。
 
-不包含 `focus-forge-project.json` 时，导入器只接受以下路径，并要求恰好一个 `focus_tree`：
+“国家与原生工作区 → 加入已解压原生目录”只加入 `nativeFiles`。如果完整 Forge 包还含结构化国策、精神或编制，这个入口会拒绝部分提取，并提示改走顶部完整导入，避免丢失结构化内容。仅原生文件的已验证包可以加入当前工程；重复路径仍整批拒绝。
+
+## B. 默认 strict：手写国策支持子集
+
+没有内嵌工程时，默认模式只接受下列路径，并要求恰好一个可表示的 `focus_tree`：
 
 ```text
 common/national_focus/<filename>.txt
@@ -21,17 +25,44 @@ localisation/simp_chinese/<filename>.yml
 localisation/english/<filename>.yml
 ```
 
-要求同时提供中、英文国策名称／说明。所有给出的本地化键必须确实归属于导入对象；孤立键、重复键和可能丢数据的文本均拒绝。核心只有一套国家精神名称和说明，因此同一精神的中英文不一致会拒绝导入。英文空文本会被编译器回退为中文，也拒绝映射，以免改义。树名称由 tree ID 派生；原生国策 ID、顺序、坐标、互斥、可支持的条件／效果和白名单精神修正按有限核心表示。国策选择效果的工程一次性 flag 必须符合工具结构；重复项目标记歧义则拒绝。可直接查看本仓库自制例子：`examples/import-hand-authored.focus.txt`、`examples/import-hand-authored-ideas.txt`、`examples/import-l_english.yml`、`examples/import-l_simp_chinese.yml`。
+须同时提供中英文国策名称／说明。所有给出的本地化键必须属于导入对象；孤立键、重复键、不能保留含义的文本拒绝。结构化精神只有一套名称／说明，中英文不一致或英文空值会拒绝映射。树名由 tree ID 派生；国策 ID、顺序、坐标、互斥、受支持条件／效果和精神修正按有限核心表示。一次性选择 flag 必须符合工具结构，有歧义则拒绝。
 
-**明确不支持：** 多树、多国家、其他根目录或脚本、原版／复杂第三方 MOD 完整导入、未知字段／块／效果、动态国家选择、自定义/复杂触发器、附加国策/精神、AI 权重、任意图像、压缩 ZIP。任何额外文件都可能包含不可表示数据，因此一律拒绝，而不是忽略。原生师编制/生成师脚本不是本手写子集；含额外单位文件的完整本工具导出应走 A 模式。
+自制子集示例：[国策](examples/import-hand-authored.focus.txt)、[精神](examples/import-hand-authored-ideas.txt)、[英文](examples/import-l_english.yml)、[中文](examples/import-l_simp_chinese.yml)。将它们放入上面的对应路径再选择目录；示例文件在仓库中的扁平摆放方式不是可安装 MOD 目录。
 
-## 安全、编码与限制
+此手写子集仍拒绝多树、多国、动态国家选择、未知字段／效果、复杂触发器、AI 权重、额外文件和不能完整表示的语法。OOB 与其它原生定义应走 C 模式；本工具完整生成包走 A 模式。strict 不会因为新增工作区而静默放宽。
 
-- 用专用 tokenizer/parser 生成 AST；绝不 `eval` 或执行文件中的脚本。
-- 危险/路径穿越/绝对路径、反斜杠、盘符、重复大小写路径、原型敏感键、访问器对象、非字符串文件值、无效 UTF-8、未知文件或未知语法 fail closed。
-- 有效 UTF-8 可带 BOM；本地化 YAML 的 BOM 被消费为编码标记，进入 AST 的文本保留其余字符。只接受文档描述的简单 `key:0 "quoted string"` 行与受支持转义；不解析通用 YAML。
-- API 上限：128 个文件、每文件 4194304 个 UTF-16 code units、合计 8388608 个 UTF-16 code units；每脚本最多 200000 tokens、嵌套 32 层。UI 同样限制 128 个文件，另在解码前限制总计 16 MiB 原始字节；API 文本预算仍生效。
-- 语义最终通过 Focus Forge 核心校验。拒绝任何它不能保留或重新表示的内容。成功仅表示“有限语法可以转换”，不代表 HOI4 实际可载入或效果正确。
-- 导入始终生成独立新谱系；不会因为工程／树／节点 ID 相同而伪造项目历史。UI 只预览，明确点击替换后才修改当前工作区；替换可撤销。
+## C. 显式 workspace：保留原生文本
 
-静态负例与正例可运行 `node test-native-import.cjs`。完整浏览器目录/预览/替换与拒绝回归见 `node test-workflows.cjs`。所有结果均保持 `engineVerified: false`。
+浏览器“国家与原生工作区 → 加入已解压原生目录”使用此模式。选择包含 `common/`、`history/` 等目录的内容根；成功预览后再加入。API 形式：
+
+```js
+const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' });
+```
+
+每个接收文件映射到 schema 2 的精确记录 `{id,path,content}`。`content` 保留完整原文，包括未知字段、注释、重复块、BOM 和 CRLF。多个国家可在同一工作区编辑，专用政治／外交／初始陆军／初始科技表单直接修改真实原生文本。其它内容可用 AST／全文；不会通过删除未识别字段缩成单树模型。
+
+支持的路径为根 `descriptor.mod`，或下列根目录下的文本：`common`、`history`、`events`、`decisions`、`interface`、`localisation`、`map`、`gfx`、`music`、`sound`、`tutorial`、`portraits`。后缀限 `.txt/.gui/.gfx/.asset/.mod/.yml/.yaml/.csv/.lua/.json/.md`。这不是任意目录或任意完整 MOD 支持；图片、音频、压缩包及其它二进制资源不支持。
+
+- `.txt/.gui/.gfx/.asset/.mod` 使用有限 tokenizer／AST：标量、引号字符串、键值、比较符、列表、匿名块以及 `rgb/hsv/hsv360` 块。无法解析的语法拒绝；未知键能保留不表示其语义已验证。
+- JSON 做 JSON 解析；其它接收文本保留全文，不提供通用 YAML／Lua／地图／GUI 语义验证。原生本地化的编码／键／引用正确性仍由创作者核验。
+- AST 使用源范围定位，修改后重解析；重复字段由索引明确选择，不猜测替换。单值输入须恰好一个值／块，尾随行注释可能遮住邻字段时拒绝，可改在全文中编辑。
+- 选择根／日期／条件作用域后再用专用表单。DLC 分支、其它国家作用域和未知块保留，工具不会推断开局实际执行哪个分支。
+- 初始数量写入 OOB 真实 `division` 条目；`location` 是省份 ID。编制改名同步明确作用域中的部署引用，嵌套同名定义造成遮蔽歧义时拒绝。海空与复杂 OOB 仍走 AST／全文。
+- 科技等级编辑写入 `set_technology`，通常 1 为解锁，0 为未解锁／撤销等级；移除记录不能冒称撤销解锁。`popup` 和动态块保留，不当作科技等级。科技树定义本身在 `common/technologies` 中编辑。
+
+**国家 history／OOB 必须从目标完整基底开始。** 编译按原路径覆盖完整文件，不会与未导入的原版 history 自动合并。导出不会自动创建目标 TAG、领土、人物、旗帜、单位、装备、科技、关系修正或 DLC。外部引用以警告／依赖说明列出，不证明它们在目标环境存在。自有 [国家示例](examples/country-workspace.focus-forge.json) 的 `AAA/BBB` 为虚构国家，只用于演示；不能当作原版完整 history 安装。
+
+## 编码、安全与两层预算
+
+所有文件必须为有效 UTF-8；浏览器用严格解码拒绝损坏编码，原生文本可带 BOM。路径须为安全的相对 POSIX 路径，最多 512 字符，拒绝绝对路径、盘符、反斜杠、跳转、空段、Windows 保留名、危险原型段和大小写碰撞。文件值、选项及工程是未信任数据，访问器对象、非字符串值、无效 Unicode 和控制字符拒绝。不 `eval`、不运行原生脚本。
+
+| 输入类别 | 接收门槛与独立限制 |
+|---|---|
+| workspace 原生源文件 | 最多 1024 份；每份 4 MiB、合计 16 MiB UTF-8；每脚本 400000 tokens、64 层 |
+| strict 手写子集 | 128 份；API 每文件 4194304、合计 8388608 UTF-16 code units；每脚本 200000 tokens、32 层 |
+| 完整 Forge 包 | 最多 1100 份、包接收总量 128 MiB、内嵌 core JSON 接收量 112 MiB；重编译验证后，实际原生源仍受 1024／4／16 MiB 界限约束 |
+| 浏览器文件选择／工程 JSON | 目录原始字节合计最多 128 MiB；工程文件最多 128 MiB；解码后仍须通过对应源文本与对象预算 |
+
+包和工程门槛较大用于容纳原生全文、JSON 转义及包装开销，不是扩大源文件预算。浏览器恢复还受 localStorage 配额约束，达到工程文件门槛不保证能自动恢复。
+
+新旧模块、工程迁移及真实浏览器下载的复现命令见 [README](README.md)。新版结果见 [0.3 测试证据](TESTED-0.3.0.md)，旧结果见 [历史测试记录](TESTED.md)；不能用旧版通过数替代新功能验收。所有模式始终 `engineVerified: false`。

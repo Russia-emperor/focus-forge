@@ -2,7 +2,7 @@
 
 ## 结论和核查环境
 
-本核心输出的是 **HOI4 1.20 静态国策补丁**，不是游戏引擎验证器。`compileProject` 无论是否通过静态测试都返回 `engineVerified: false`。没有启动 HOI4，没有写入游戏安装、用户 mod 目录、存档、候选包或其它业务文件。目录只包含原创代码、文档和符号名，不打包游戏图片、脚本或其它游戏素材。
+本核心输出的是 **HOI4 1.20 静态补丁**：结构化国策和显式原生文本工作区共享导出流程。它不是游戏引擎验证器。`compileProject` 无论是否通过静态测试都返回 `engineVerified: false`。原生证据核查没有启动 HOI4，也不写入游戏安装、用户 mod 目录或存档。目录只包含原创代码、文档和符号名，不打包游戏图片、脚本或其它游戏素材。
 
 本次只读核查根目录为 `D:\Hearts of Iron IV`。实际版本依据 [launcher-settings.json:1–8](<D:/Hearts of Iron IV/launcher-settings.json#L1-L8>)：
 
@@ -36,6 +36,23 @@
 | 战争支持触发器 | [generic_leader_abilities.txt:37–43](<D:/Hearts of Iron IV/common/abilities/generic_leader_abilities.txt#L37-L43>) | `has_war_support > 0.1`，**不是** `war_support > …` |
 | 日期比较 | [germany.txt:9090](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L9090>)；[germany.txt:12359](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L12359>) | `date < YYYY.M.D` 与 `date > YYYY.M.D`；包含式比较改写为 NOT，等值为两个 NOT 的 AND，不凭空发出 `>=` token |
 | country flags | [germany.txt:18541–18578](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L18541-L18578>) | `has_country_flag` / `set_country_flag`。本工具用工程/对象 ID 隔离 template 与 once-selection flags |
+
+## 0.3 国家工作区的新增只读证据
+
+以下仅列可复查位置、命令形状与采用范围，不复制游戏脚本文件；官方文档与本机实例都不是本工具的引擎实测。路径根仍为上述只读安装。
+
+| 内容 | 只读位置 | 采用范围／边界 |
+|---|---|---|
+| 政治与支持率 | [effects_documentation.md:7528](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7528>)、[7542](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7542>)；[ABK历史:88](<D:/Hearts of Iron IV/history/countries/ABK - Abkhazia.txt#L88>) | set_politics内ruling_party、elections_allowed；history实例含last_election和election_frequency。set_popularities直接项必须合计100，未列意识形态置零；未知政治字段保留 |
+| 人物招募／顾问 | [effects文档:5697](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L5697>)、[640](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L640>)、[3440](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L3440>) | recruit_character附加人物；activate_advisor／deactivate_advisor任免角色槽。角色及画像定义不是由一个引用自动建立 |
+| 外交方向与条约 | [effects文档:4566](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L4566>)、[4588](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L4588>)、[3565](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L3565>) | give_guarantee、give_military_access目标国家；diplomatic_relation块使用country/relation/active。给予通行与保障的方向须按当前国家作用域理解 |
+| 阵营模板 | [effects文档:3116](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L3116>) | create_faction_from_template支持标量模板ID，也支持template/name/icon/color块；新增表单使用标量，已有块保留可AST编辑 |
+| 自治等级 | [ENG历史:255](<D:/Hearts of Iron IV/history/countries/ENG - Britain.txt#L255>)；[effects文档:6587](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L6587>) | 实际history用set_autonomy的target/autonomous_state/freedom_level；本机effects文档示例拼作autonomy_state，存在差异。本工具表单依据实际history采用autonomous_state，保留未知字段；不把文档／实例差异称引擎验证 |
+| 开局OOB注册 | [effects文档:7469](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7469>)、[6574](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L6574>)、[7423](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7423>)；[GER历史:4](<D:/Hearts of Iron IV/history/countries/GER - Germany.txt#L4>) | set_oob／set_air_oob／set_naval_oob注册开局文件并替换相应已注册OOB；需保留DLC分支。 [load_oob文档:4791](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L4791>)为立即加载，不能冒充初始数量编辑 |
+| 初始编制与部署 | [GER_1936.txt:1](<D:/Hearts of Iron IV/history/units/GER_1936.txt#L1>)、[101](<D:/Hearts of Iron IV/history/units/GER_1936.txt#L101>)、[107](<D:/Hearts of Iron IV/history/units/GER_1936.txt#L107>) | division_template含name/regiments/support，units含实际division条目。批量数量展开成条目；location按省份处理，不用国策create_unit替代 |
+| 初始科技 | [effects文档:7807](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7807>)；[GER历史:38](<D:/Hearts of Iron IV/history/countries/GER - Germany.txt#L38>)、[86](<D:/Hearts of Iron IV/history/countries/GER - Germany.txt#L86>) | set_technology设置等级并允许popup=no；history含DLC条件分支。表单写入直接等级0–100，通常1为解锁，0保留为等级撤销请求；特定科技撤销、动态块、前置及装备关系仍需目标环境核验 |
+
+国家工作区以完整原文件为基底、同路径覆盖，保留未知块、注释、BOM和CRLF，不称可无条件导入全部MOD。科技树定义、完整人物／法律、海空复杂数据等只有已接收文本的AST／全文入口，没有全部语义表单；二进制资产不支持。自有虚构样例不包含游戏原文件或素材，也不能当作原版完整国家基底。所有新增功能验收以新版单元／隔离浏览器实际文件往返为工具证据，engineVerified=false。
 
 ## 目录符号证据
 
@@ -81,14 +98,14 @@
 
 ### 导出内保证
 
-- 精确有限 schema，所有工程精神/编制/国策引用闭合；未知键、未知原生符号、raw scripts、NaN/Infinity、越界、缺项均 fail closed。
+- 精确有限结构化 schema，结构化精神/编制/国策引用闭合；其未知 JSON 键/类型、NaN/Infinity、越界、缺项均拒绝。schema2 原生工作区显式保留收到的未知文本，不代表已验证未知命令或外部引用；不执行脚本。
 - 前置 OR 组不是字符串猜测：DAG、双向互斥、强制祖先冲突、组合可达性均检查；有界 SAT 搜索超 2000000 步报错，不把“未算完”当成功。
 - 所有编制只有一处 `division_template` 定义，位于对应 country-scope 初始化器；初始化器先定义后置 flag，每个生成师效果先调用它再进入州创建部队。
 - 师生成与资源增加以 `owns_state` + `controls_state` 在执行时复核；不满足就跳过，不转移领土或静默改变目标州。
 - `create_unit` 的 `division` 字符串设置师名、匹配的编制名、经验 0、装备 0、人力 factor 1；只是一种脚本生成方式。**不是训练，不证明消耗了人力或装备库存**。
 - 选择效果每国每节点一次，取消不退款；没有把不可逆选择奖励误称退款/训练/招募。
 - 资源使用原生州作用域 `add_resource`；没有虚构 `add_equipment`、任意装备模板、训练队列等此版本未支持 API。
-- 外置 `.mod` 与同级工程文件夹一起输出，`path="mod/focus_forge_ID"` 指向正确目录；内部 descriptor 不含错误的二次 wrapper path；不使用 `replace_path`。
+- 外置 `.mod` 与同级工程文件夹一起输出，`path="mod/focus_forge_ID"` 指向正确目录。自动生成描述符不添加 `replace_path`；导入的 descriptor 在内部原样保留，外置仅精确改写／新增唯一根 path，保留依赖、旁字段和用户声明。重复path或与生成文件的路径冲突拒绝；用户已有replace_path的影响仍须审查。
 - 中英文本地化均有 UTF-8 BOM；ZIP 为 UTF-8 标志、STORE、CRC32、本地头、中央目录、EOCD 的完整归档，含工程/依赖 JSON 和安装 README。
 
 ### 明确没有保证
@@ -99,7 +116,7 @@
 4. 日期等值是否跨引擎小时粒度完全一致、浮点条件是否有游戏内部容差，以及动态 available 条件未来必然满足。
 5. 游戏启动无错误日志、完整玩法平衡、AI 走法、存档兼容或任意“已能玩/已训练完成”的引擎实测。
 
-## 实际执行的独立测试
+## 早期独立测试记录（历史）
 
 命令：
 
@@ -107,7 +124,7 @@
 node test-core.cjs
 ```
 
-本次 Node v24.21.0 实跑 **29 项通过**，不是只写测试文件：
+以下是早期核心的历史记录：Node v24.21.0 实跑 **29 项通过**。此数字保留原记录，不代表0.3工作区新增功能已通过；本版结果见 [0.3测试证据](TESTED-0.3.0.md)，旧版结果见 [历史测试记录](TESTED.md)。
 
 - CommonJS 与 browser global；没有 TextEncoder 的浏览器替代路径；中文/emoji UTF-8。
 - 工程默认值、addFocus 原地返回与输入数组隔离、失败原子性、空树保存/编译边界。

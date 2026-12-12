@@ -1,0 +1,68 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax checks
+        run: |
+          node --check native-workspace.js
+          node --check native-ui.js
+          node --check core.js
+          node --check project.js
+          node --check native-import.js
+          node --check app.js
+          node --check workflow-ui.js
+          node --check test-browser.cjs
+          node --check test-workflows.cjs
+          node --check package.cjs
+          node --check verify-release.cjs
+          node --check test-country.cjs
+          node --check test-country-browser.cjs
+      - name: Dependency-free module tests
+        run: |
+          node test-core.cjs
+          node test-project.cjs
+          node test-project-v3.cjs
+          node test-native-import.cjs
+          node test-country.cjs
+      - name: Check release allowlist and archive
+        run: |
+          node package.cjs
+          node verify-release.cjs dist/focus-forge-0.3.0-alpha.zip --source .
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Locate Microsoft Edge
+        shell: pwsh
+        run: |
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          if (!(Test-Path -LiteralPath $edge)) { throw 'Microsoft Edge not found on runner' }
+          "FOCUS_FORGE_BROWSER=$edge" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Offline editor and workflow regression
+        shell: pwsh
+        run: |
+          node test-browser.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test-workflows.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test-country-browser.cjs
+          exit $LASTEXITCODE

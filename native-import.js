@@ -2,10 +2,11 @@
 (function (root, factory) {
   'use strict';
   const core = typeof module === 'object' && module.exports ? require('./core.js') : root.FocusForge;
-  const api = factory(core);
+  const workspace = typeof module === 'object' && module.exports ? require('./native-workspace.js') : root.FocusForgeWorkspace;
+  const api = factory(core, workspace);
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.FocusForgeNative = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (coreApi) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (coreApi, Workspace) {
   'use strict';
   const LIMITS = Object.freeze({ files: 128, perFile: 4 * 1024 * 1024, total: 8 * 1024 * 1024, depth: 32, tokens: 200000 });
   const IDENT = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
@@ -26,11 +27,15 @@
   }
   function fail(path, token, code, message) { throw new ParseFailure(path, token, code, message); }
 
-  function normalizeFiles(input) {
+  function normalizeFiles(input, limits = LIMITS) {
     if (!plain(input)) throw new ParseFailure('$', null, 'file_map', 'files 必须是相对 POSIX 路径到 UTF-8 文本的普通对象。');
     const keys = Reflect.ownKeys(input);
+    // A compiler package contains the embedded JSON plus all source files. Native
+    // per-file limits still apply after exact embedded recompilation validation.
+    const embeddedPackage = keys.some(k => typeof k === "string" && k.split("/").at(-1) === "focus-forge-project.json");
+    if (embeddedPackage) limits = {files: 1100, perFile: 4*1024*1024, total: 128*1024*1024};
     if (!keys.length) throw new ParseFailure('$', null, 'empty', '没有收到任何文件。');
-    if (keys.length > LIMITS.files) throw new ParseFailure('$', null, 'limit_files', `文件数超过 ${LIMITS.files}。`);
+    if (keys.length > limits.files) throw new ParseFailure('$', null, 'limit_files', `文件数超过 ${limits.files}。`);
     const result = Object.create(null), folded = new Set(); let total = 0;
     for (const key of keys) {
       if (typeof key !== 'string') throw new ParseFailure('$', null, 'path_type', 'ZIP 路径必须是文本。');
@@ -47,10 +52,11 @@
       folded.add(lower);
       if (typeof d.value !== 'string') throw new ParseFailure(path, null, 'file_type', '仅接受 UTF-8 文本文件；二进制和非文本值不支持。');
       const text = d.value;
-      if (text.length > LIMITS.perFile) throw new ParseFailure(path, null, 'limit_file', `单文件超过 ${LIMITS.perFile} 个 UTF-16 字符。`);
+      const perFile = embeddedPackage && path.split("/").at(-1) === "focus-forge-project.json" ? 112*1024*1024 : limits.perFile;
+      if (text.length > perFile) throw new ParseFailure(path, null, 'limit_file', `单文件超过 ${limits.perFile} 个 UTF-16 字符。`);
       if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) throw new ParseFailure(path, null, 'control_character', '文件含不支持的控制字符。');
       total += text.length;
-      if (total > LIMITS.total) throw new ParseFailure(path, null, 'limit_total', `总文本超过 ${LIMITS.total} 个 UTF-16 字符。`);
+      if (total > limits.total) throw new ParseFailure(path, null, 'limit_total', `总文本超过 ${limits.total} 个 UTF-16 字符。`);
       for (let i = 0; i < text.length; i++) {
         const c = text.charCodeAt(i);
         if (c >= 0xd800 && c <= 0xdbff) { const n = text.charCodeAt(++i); if (!(n >= 0xdc00 && n <= 0xdfff)) throw new ParseFailure(path, null, 'unicode', '文件含无效 UTF-16 代理字符。'); }
@@ -362,16 +368,26 @@
       options=options===undefined?{}:options;
       if(!plain(options))throw new ParseFailure('$options',null,'options','options 必须是普通对象。');
       const normalizedOptions=Object.create(null);
-      for(const k of Reflect.ownKeys(options)){const d=typeof k==='string'?Object.getOwnPropertyDescriptor(options,k):null;if(typeof k!=='string'||!['id','name','tag','treeId'].includes(k)||!d||d.get||d.set)throw new ParseFailure('$options.'+String(k),null,'options','options 字段未知或不是普通数据。');normalizedOptions[k]=d.value;}
+      for(const k of Reflect.ownKeys(options)){const d=typeof k==='string'?Object.getOwnPropertyDescriptor(options,k):null;if(typeof k!=='string'||!['id','name','tag','treeId','mode'].includes(k)||!d||d.get||d.set)throw new ParseFailure('$options.'+String(k),null,'options','options 字段未知或不是普通数据。');normalizedOptions[k]=d.value;}
       options=normalizedOptions;
       if(options.id!==undefined&&typeof options.id!=='string')throw new ParseFailure('$options.id',null,'options','id 必须是文本。');
       if(options.name!==undefined&&typeof options.name!=='string')throw new ParseFailure('$options.name',null,'options','name 必须是文本。');
       if(options.tag!==undefined&&(typeof options.tag!=='string'||!TAG.test(options.tag)))throw new ParseFailure('$options.tag',null,'tag','tag 必须是显式三字符大写国家 TAG。');
       if(options.treeId!==undefined&&typeof options.treeId!=='string')throw new ParseFailure('$options.treeId',null,'options','treeId 必须是文本。');
-      files=normalizeFiles(input);sourceFiles=Object.keys(files).sort();
+      if(options.mode!==undefined&&!['strict','workspace'].includes(options.mode))throw new ParseFailure('$options.mode',null,'options','mode 必须为 strict 或 workspace。');
+       files=normalizeFiles(input,options.mode==='workspace'?{files:1024,perFile:4*1024*1024,total:16*1024*1024}:LIMITS);sourceFiles=Object.keys(files).sort();
       const embedded=sourceFiles.filter(p=>p.split('/').at(-1)==='focus-forge-project.json');
       if(embedded.length){if(embedded.length!==1)throw new ParseFailure('$',null,'multiple_projects','只支持一个内嵌工程 JSON。');const verified=verifyEmbedded(files,embedded[0],options);return {ok:true,project:verified.project,errors,warnings:verified.warnings||[],unsupported,sourceFiles:verified.sourceFiles,engineVerified:false};}
-      const imported=parseNative(files,options);
+      if(options.mode==='workspace') {
+         if(!Workspace)throw new ParseFailure('$',null,'workspace_missing','原生工作区模块未加载。');
+         const nativeFiles=Workspace.filesFromMap(files),check=Workspace.inspectFiles(nativeFiles);
+         if(!check.ok)return {ok:false,project:null,errors:check.errors,warnings:check.warnings,unsupported,sourceFiles,engineVerified:false};
+         const tag=options.tag||check.countries[0]?.tag||'TAG';
+         const project=coreApi.createProject({id:options.id||'native_workspace',name:options.name||'原生文件工作区',tag,treeId:options.treeId||'native_workspace_tree'});
+         project.nativeFiles=nativeFiles;
+         return {ok:true,project,errors,warnings:check.warnings,unsupported,sourceFiles,engineVerified:false};
+       }
+       const imported=parseNative(files,options);
       if(options.treeId!==undefined&&options.treeId!==imported.treeId)throw new ParseFailure(imported.sourceFiles[0],null,'tree_id_mismatch','传入 treeId 与原生 focus_tree ID 不一致。');
       warnings.push(...imported.warnings.map(w=>({path:w.path,line:1,code:w.code,message:w.message})));
       return {ok:true,project:imported.project,errors,warnings,unsupported,sourceFiles:imported.sourceFiles,engineVerified:false};

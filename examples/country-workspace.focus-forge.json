@@ -1,0 +1,122 @@
+{
+  "format": "focus-forge-document",
+  "formatVersion": 3,
+  "lineage": {
+    "id": "ff_lineage_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_t",
+    "root": "ff_root_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_u"
+  },
+  "revision": "ff_rev_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_15_c2b3a52cb2b7ac7b3a8ac3b61f4e35790e23571759ef67316ee143ad3058f23c",
+  "ancestors": [],
+  "identities": {
+    "trees": [
+      {
+        "uid": "ff_tree_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_v",
+        "id": "native_workspace_tree"
+      }
+    ],
+    "focuses": [],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_w",
+        "id": "native_file_1"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_x",
+        "id": "native_file_2"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_y",
+        "id": "native_file_3"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_z",
+        "id": "native_file_4"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_10",
+        "id": "native_file_5"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_11",
+        "id": "native_file_6"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_12",
+        "id": "native_file_7"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_13",
+        "id": "native_file_8"
+      },
+      {
+        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_14",
+        "id": "native_file_9"
+      }
+    ]
+  },
+  "project": {
+    "schemaVersion": 2,
+    "id": "country_sample",
+    "name": "Country workspace sample",
+    "tag": "AAA",
+    "notes": "",
+    "trees": [
+      {
+        "id": "native_workspace_tree",
+        "name": "Country workspace sample",
+        "nodes": []
+      }
+    ],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "id": "native_file_1",
+        "path": "common/characters/sample_advisor.txt",
+        "content": "# Original character; no portraits or game assets\ncharacters = { AAA_sample_advisor = { name = AAA_sample_advisor advisor = { slot = political_advisor idea_token = AAA_sample_advisor allowed = { original_tag = AAA } visible = { always = yes } cost = 150 traits = { } } } }\n"
+      },
+      {
+        "id": "native_file_2",
+        "path": "common/ideas/sample_politics.txt",
+        "content": "# Original example law and national spirit definitions\nideas = { economy = { law = yes sample_law = { allowed = { original_tag = AAA } removal_cost = -1 modifier = { political_power_gain = 0.05 } } } country = { sample_spirit = { allowed = { always = yes } removal_cost = -1 modifier = { stability_factor = 0.05 } } } }\n"
+      },
+      {
+        "id": "native_file_3",
+        "path": "common/opinion_modifiers/sample_relations.txt",
+        "content": "opinion_modifiers = { sample_friendship = { value = 20 } }\n"
+      },
+      {
+        "id": "native_file_4",
+        "path": "common/technologies/sample_technology.txt",
+        "content": "technologies = { sample_tech = { research_cost = 1 start_year = 1936 folder = { name = infantry_folder position = { x=0 y=0 } } } }\n"
+      },
+      {
+        "id": "native_file_5",
+        "path": "history/countries/AAA - Civic Sample.txt",
+        "content": "﻿# Original sample, preserve CRLF and unknown blocks\r\ncapital = 1\r\nset_oob = \"AAA_sample\"\r\nstability = 0.5\r\nwar_support = 0.3\r\nset_politics = { ruling_party = democratic last_election = \"1935.1.1\" election_frequency = 48 elections_allowed = yes }\r\nset_popularities = { democratic = 60 neutrality = 20 fascism = 10 communism = 10 }\r\nset_technology = { sample_tech = 1 popup = no }\r\nadd_ideas = { sample_law sample_spirit }\r\nrecruit_character = AAA_sample_advisor\r\nactivate_advisor = AAA_sample_advisor\r\nunknown_mod_block = { nested = { flag = abc } }\r\n1939.1.1 = { set_politics = { elections_allowed = no } }\r\n1939.1.1 = { custom_effect = yes }\r\n"
+      },
+      {
+        "id": "native_file_6",
+        "path": "history/countries/BBB - Civic Neighbor.txt",
+        "content": "capital=2 set_popularities={democratic=100} set_technology={ sample_tech=0 popup=no }\n"
+      },
+      {
+        "id": "native_file_7",
+        "path": "history/units/AAA_sample.txt",
+        "content": "# Original example OOB\ndivision_template = { name = \"Sample line\" regiments = { infantry = { x = 0 y = 0 } } support = { engineer = { x = 0 y = 0 } } }\nunits = { division = { name = \"First sample\" location = 1 division_template = \"Sample line\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1 unknown_unit = yes } }\ninstant_effect = { set_country_flag = sample_initial_production_placeholder }\n"
+      },
+      {
+        "id": "native_file_8",
+        "path": "localisation/english/sample_l_english.yml",
+        "content": "﻿l_english:\n sample_tech:0 \"Sample technology\"\n sample_friendship:0 \"Sample friendship\"\n sample_law:0 \"Sample economic law\"\n sample_law_desc:0 \"An original law for editor demonstrations.\"\n sample_spirit:0 \"Civic consensus\"\n sample_spirit_desc:0 \"An original national spirit for editor demonstrations.\"\n AAA_sample_advisor:0 \"Avery Example\"\n"
+      },
+      {
+        "id": "native_file_9",
+        "path": "localisation/simp_chinese/sample_l_simp_chinese.yml",
+        "content": "﻿l_simp_chinese:\n sample_tech:0 \"示例科技\"\n sample_friendship:0 \"示例友谊\"\n sample_law:0 \"示例经济法律\"\n sample_law_desc:0 \"用于编辑器演示的原创法律。\"\n sample_spirit:0 \"公民共识\"\n sample_spirit_desc:0 \"用于编辑器演示的原创国家精神。\"\n AAA_sample_advisor:0 \"艾弗里·示例\"\n"
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@
   const status = (el, message, bad = false) => { el.textContent = message; el.classList.toggle('error', bad); };
   async function readDocument(file) {
     if (!file) throw Error('未选择文件。');
-    if (file.size > 16 * 1024 * 1024) throw Error('工程超过 16 MiB 限制。');
+    if (file.size > 128 * 1024 * 1024) throw Error('工程超过 128 MiB 文件限制。');
     const content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await file.arrayBuffer());
     return P.importDocument(JSON.parse(content));
   }
@@ -81,7 +81,7 @@
     clearNative(); const epoch = nativeEpoch, selected = [...$('nativePicker').files];
     $('nativeReport').textContent = '';
     if (!selected.length) return;
-    if (selected.length > N.limits.files) { status($('nativeStatus'), `文件数超过 ${N.limits.files} 限制。`, true); return; }
+    if (selected.length > 1100) { status($('nativeStatus'), `导入包文件数超过 1100 限制。`, true); return; }
     status($('nativeStatus'), '正在读取并校验文件；工作区保持不变…');
     try {
       let total = 0;
@@ -91,7 +91,7 @@
       const hasSelectionRoot = selected.every((file, index) => file.webkitRelativePath && paths[index].startsWith(root + '/'));
       for (const [index, file] of selected.entries()) {
         total += file.size;
-        if (total > 16 * 1024 * 1024) throw Error('所选 UTF-8 文件总计超过 16 MiB 字节限制。');
+        if (total > 128 * 1024 * 1024) throw Error('所选 UTF-8 文件总计超过 128 MiB 字节限制。');
         const path = hasSelectionRoot ? paths[index].slice(root.length + 1) : paths[index];
         if (Object.prototype.hasOwnProperty.call(files, path)) throw Error('重复文件路径：' + path);
         const content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await file.arrayBuffer());

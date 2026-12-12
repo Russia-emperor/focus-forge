@@ -47,6 +47,7 @@ test('round trip compiler output through parser preserves project semantics', ()
 });
 test('browser UMD consumes same-realm core without CommonJS', () => {
   const context = { console }; context.globalThis = context;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'native-workspace.js'), 'utf8'), context);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'core.js'), 'utf8'), context);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'native-import.js'), 'utf8'), context);
   const r = context.FocusForgeNative.inspectNativeFiles(fixture());
@@ -89,4 +90,14 @@ test('32-level block boundary parsed, 33-level rejected', () => {
 });
 test('file-count limit is enforced before parsing', () => { const f=fixture(); for(let i=0;i<125;i++)f[`x${i}.txt`]='x'; const r=reject(f,'limit_files'); assert.equal(r.sourceFiles.length,0); });
 test('single-file size limit is enforced', () => { const f=fixture(); f['common/national_focus/sample.txt']='x'.repeat(N.limits.perFile+1); reject(f,'limit_file'); });
+test('legacy schema 1 embedded package imports exactly and still rejects tampering', () => {
+  const original = valid().project; original.schemaVersion = 1; delete original.nativeFiles;
+  const generated = F.compileProject(original), imported = N.inspectNativeFiles(generated.files);
+  assert.equal(imported.ok, true, JSON.stringify(imported));
+  assert.deepEqual(imported.project, original); assert.equal(imported.project.schemaVersion, 1);
+  assert.equal(Object.hasOwn(imported.project, 'nativeFiles'), false);
+  const key = Object.keys(generated.files).find(k => k.includes('/national_focus/'));
+  reject({ ...generated.files, [key]: generated.files[key] + '\n# changed legacy package\n' }, 'package_mismatch');
+  reject({ ...generated.files, 'events/unaccounted.txt': 'country_event = { id = demo.1 }' }, 'package_extra');
+});
 console.log(`PASS ${passed} native-import tests; engineVerified=false`);

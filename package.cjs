@@ -3,16 +3,18 @@
 // workspace, include profiles/secrets, or pick up users' private project files.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const core = require('./core.js');
-const VERSION = '0.2.0-alpha', WRAPPER = 'focus-forge-' + VERSION;
+const VERSION = '0.3.0-alpha', WRAPPER = 'focus-forge-' + VERSION;
 const names = [
   'index.html', 'app.js', 'style.css', 'core.js', 'project.js',
-  'native-import.js', 'workflow-ui.js', 'README.md', 'LICENSE', 'TESTED.md',
+  'native-import.js', 'workflow-ui.js', 'native-workspace.js', 'native-ui.js',
+  'README.md', 'LICENSE', 'TESTED.md', 'TESTED-0.3.0.md', 'COVERAGE.md',
   'SCHEMA.md', 'PROJECT-FORMAT.md', 'IMPORT-FORMAT.md', 'native-evidence.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
-  'test-core.cjs', 'test-project.cjs', 'test-native-import.cjs',
-  'test-browser.cjs', 'test-workflows.cjs', 'package.cjs',
+  'test-core.cjs', 'test-project.cjs', 'test-project-v3.cjs', 'test-native-import.cjs',
+  'test-browser.cjs', 'test-workflows.cjs', 'test-country.cjs', 'test-country-browser.cjs',
+  'package.cjs', 'verify-release.cjs',
   'Open-Focus-Forge.cmd', '.gitignore', '.gitattributes', '.github/workflows/test.yml',
-  'examples/civic-demo.focus-forge.json',
+  'examples/civic-demo.focus-forge.json', 'examples/country-workspace.focus-forge.json',
   'examples/import-hand-authored.focus.txt', 'examples/import-hand-authored-ideas.txt',
   'examples/import-l_english.yml', 'examples/import-l_simp_chinese.yml'
 ];
@@ -27,7 +29,7 @@ for (const name of names) {
   hashes[name] = crypto.createHash('sha256').update(content).digest('hex');
 }
 const manifest = {
-  name: 'focus-forge', version: VERSION, schemaVersion: 1, projectDocumentVersion: 2,
+  name: 'focus-forge', version: VERSION, schemaVersion: 2, projectDocumentVersion: 3,
   engineVerified: false, generatedAt: new Date().toISOString(),
   warning: 'Offline tool tests and static compilation are not a game-engine verification certificate. SHA-256 checksums are not signatures.',
   sha256: hashes

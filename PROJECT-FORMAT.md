@@ -1,15 +1,15 @@
-# Focus Forge project documents (format v2)
+# Focus Forge project documents (format v3)
 
-`project.js` is the persistence and merge layer for the standalone Focus Forge editor. It does not change the compiler's core `schemaVersion: 1` project shape and it does not claim HOI4 engine verification.
+[project.js](project.js) is the persistence and merge layer for the standalone editor. Current saved documents use `formatVersion: 3` around a core `schemaVersion: 2` project. Legacy wrapper v2/schema 1 documents and raw core schema 1/2 projects remain importable under the migration rules below. The document is not an installable MOD or a game-engine verification certificate.
 
 ## Wrapper shape
 
-A saved v2 document has exactly these top-level fields:
+A saved v3 document has exactly these top-level fields:
 
 ```json
 {
   "format": "focus-forge-document",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "lineage": { "id": "ff_lineage_…", "root": "ff_root_…" },
   "revision": "ff_rev_<nonce>_<sha256>",
   "ancestors": [
@@ -19,21 +19,29 @@ A saved v2 document has exactly these top-level fields:
     "trees": [{ "uid": "ff_tree_…", "id": "tree_id" }],
     "focuses": [{ "uid": "ff_focus_…", "id": "focus_id", "treeUid": "ff_tree_…" }],
     "ideas": [{ "uid": "ff_idea_…", "id": "idea_id" }],
-    "templates": [{ "uid": "ff_template_…", "id": "template_id" }]
+    "templates": [{ "uid": "ff_template_…", "id": "template_id" }],
+    "nativeFiles": [{ "uid": "ff_nativeFile_…", "id": "native_file_1" }]
   },
-  "project": { "schemaVersion": 1, "id": "…", "name": "…", "tag": "GER", "notes": "…", "trees": [], "ideas": [], "templates": [] }
+  "project": {
+    "schemaVersion": 2,
+    "id": "example", "name": "Example", "tag": "GER", "notes": "",
+    "trees": [{ "id": "tree_id", "name": "Example", "nodes": [] }],
+    "ideas": [], "templates": [],
+    "nativeFiles": [{ "id": "native_file_1", "path": "history/countries/AAA - Example.txt", "content": "# Original sample\n" }]
+  }
 }
 ```
 
-The `project` field is the exact core schema-1 project. The wrapper currently supports one country tree. Stable UIDs identify entities across edits; engine IDs remain editable IDs. Focus, idea, and template references are resolved by stable UID during merge and rewritten to the resulting engine IDs afterward.
+The example abbreviates opaque identity tokens with ellipses; use the API to create real documents. The structured core still holds one target country tree. `nativeFiles` can contain multiple countries and other supported native text paths. Every native record is exactly `{id,path,content}`; source text is authoritative and AST edits preserve unselected source spans. The wrapper stores file identity separately from its editable path, so a path rename does not create a new file identity.
 
-`revision` contains a canonical JSON SHA-256 fingerprint of `lineage`, `project`, `identities`, and `ancestors`, plus an opaque per-process nonce. This detects accidental edits and stale/corrupt files. It is **not** a digital signature: an adversary who controls the whole offline document and can recompute SHA-256 can forge provenance. Use an external trusted manifest/signature when hostile provenance matters.
+`revision` includes a canonical JSON SHA-256 fingerprint of `lineage`, `project`, `identities`, and `ancestors`, plus an opaque nonce. It detects accidental edits and stale/corrupt files. It is **not** a signature or proof of hostile provenance: someone who can replace the whole offline document and recompute its hash can forge its history.
 
 ## APIs
 
 ```js
+const core = require('./core.js');
 const F = require('./project.js');
-const saved = F.newDocument(coreProject);
+const saved = F.newDocument(core.createProject());
 const loaded = F.importDocument(jsonValue);
 const next = F.reconcileDocument(saved, changedCoreProject, {
   renames: [{ kind: 'focus', from: 'old_id', to: 'new_id' }]
@@ -42,20 +50,39 @@ const plan = F.planMerge(base, localBranch, incomingBranch);
 const merged = F.applyMerge(plan, choices);
 ```
 
-- `newDocument(project)` validates the core shape and creates a new lineage and stable identities.
-- `importDocument(value)` accepts a v2 wrapper or a raw core schema-1 project. A raw v1 project receives a **new** lineage; matching IDs do not imply shared history.
-- `reconcileDocument(previous, project, {renames})` carries identities from `previous`. Renames require an explicit hint, by `from` or `fromUid`; without it, delete/recreate receives a new UID. References are rewritten for focus, idea, and template IDs. A document keeps a rolling window of the most recent 512 ancestor headers so ordinary long-running editing remains possible; bases older than that retained window are deliberately rejected as stale.
-- `planMerge(base, local, incoming)` requires all three documents to have the same lineage (`id` and `root`) and requires the supplied base to be the current revision or an ancestor of **both** branches. It never mutates callers. The returned plan is deeply frozen and must be passed back unchanged.
-- `applyMerge(plan, choices)` requires one `local` or `incoming` choice for every reported conflict. Unknown choices, unresolved conflicts, copied plans, and modified plans are rejected.
+In the browser load [native-workspace.js](native-workspace.js), [core.js](core.js), and then [project.js](project.js).
+
+- `newDocument(project)` validates the supported core shape, migrates it to schema 2 if needed, and creates a new lineage and stable identities.
+- `importDocument(value)` accepts wrapper v3, legacy wrapper v2, or raw core schema 1/2. Raw core projects always receive a **new** lineage; matching text IDs do not imply shared history.
+- `reconcileDocument(previous, project, {renames})` carries identities forward. Supported kinds are `tree`, `focus`, `idea`, `template`, and `nativeFile`. An ID rename needs an explicit `from` or `fromUid` hint and `to`; otherwise deletion and recreation get a new UID. Keeping a native file's `id` while editing only its `path` or `content` retains its UID automatically.
+- Focus, idea, and structured template ID references are rewritten through stable identities during merge. Native text references are not globally guessed or rewritten by the document layer. The OOB UI separately handles its explicitly scoped template rename.
+- A document keeps a rolling window of the most recent **512 ancestor headers**. Editing continues after the window rolls; a base outside the retained window cannot be used for a later merge.
+- `planMerge(base, local, incoming)` requires one lineage (`id` and `root`) and a supplied base that is the current revision or retained ancestor of **both** branches. It does not mutate callers. The returned plan is deeply frozen and must be passed back unchanged.
+- `applyMerge(plan, choices)` requires one `local` or `incoming` choice for every conflict. Unknown choices, unresolved conflicts, copied/modified plans, and semantically invalid output are rejected. The UI also refuses a plan whose local revision has changed since preview.
+
+## Legacy migration
+
+A legacy v2 wrapper must contain the exact schema 1 core and the four original identity arrays. Its revision fingerprint and ancestry are checked **before** adding fields or changing versions. A valid migration then:
+
+1. Adds `nativeFiles: []` to core and identities, and writes wrapper v3/schema 2.
+2. Preserves the original lineage and every old UID.
+3. Appends the original v2 head as an ancestor, respecting the rolling limit.
+4. Uses a deterministic migration revision of the form `ff_rev_migrate3_<sha256(oldRevision)>_<newFingerprint>`.
+
+Repeatedly importing the same valid v2 wrapper produces the same migrated revision. The merge layer recognizes that migration head when an old branch retained the original base head, allowing genuine old/new mixed branches to keep their common base. It does not infer history from matching object IDs or grant ancestry to independently imported raw JSON. Subsequent schema 2 edits use their actual revisions. Unknown fields, unsupported versions, tampered old fingerprints, and malformed identities fail before migration.
+
+The core compiler still accepts exact schema 1 to verify historical embedded native packages. A native package embeds core JSON, not wrapper UID/ancestry; reimporting it creates a new lineage. Preserve the saved wrapper v3 file when continuing a mergeable branch.
 
 ## Merge rules
 
-Scalar fields merge automatically when only one side changed. If both sides changed a scalar differently, a conflict is emitted. Arrays are atomic merge units; both-sided array edits require an explicit choice. Entity list order is also explicit when both branches reorder. Delete/modify, same-UID additions, and independent additions that collide on one engine ID are explicit conflicts. The merged result is always revalidated by the core semantic validator before being returned.
+Scalar fields merge automatically when only one side changed. Different changes on both sides conflict. Arrays are atomic merge units; both-sided edits require a choice. Entity order, delete/modify, same-UID additions, and independent entities colliding on an engine ID are explicit conflicts.
 
-Conflict IDs are stable within one plan and have the form `kind|uid|path`, for example `focus|ff_focus_…|description`, `project|project|name`, or `focus|__order|$order`. The conflict object includes base/local/incoming snapshots for the UI.
+For native files, `id`, `path`, and `content` are separate fields. `content` is an **entire text string**, including comments and line endings; two different text edits produce a whole-file conflict, even when a line-based merge might appear possible. A path edit on one branch and a text edit on the other can merge without inventing a new identity. Different stable files that converge on the same case-insensitive native path produce an explicit path-collision conflict; the user must choose which file survives. Nothing is silently discarded to satisfy path validation.
+
+Conflict IDs are stable within one plan and use `kind|uid|path`, such as `nativeFile|ff_nativeFile_…|content`, `project|project|name`, or `focus|__order|$order`. Collision conflicts carry their own collision path and the competing candidates. The merged result is revalidated before returning it; choosing conflicts cannot override syntax, path, reference, or core semantic errors.
 
 ## Safe limits and failure behavior
 
-Input is copied through a bounded JSON-only walker: accessors/getters, prototypes, `__proto__`/`constructor`/`prototype` keys, sparse arrays, non-finite numbers, oversized text, excessive depth, and oversized object budgets fail closed. Draft projects with semantic graph errors may be saved for repair, but only semantically valid branches may be merged. No merge operation performs file, network, game, launcher, or player-profile I/O.
+A bounded JSON-only walker rejects getters/accessors, unsafe keys/prototypes, sparse arrays, non-finite numbers, excessive nesting, and oversized objects/text. Native file content has a separate UTF-8 budget: **1024 files, 4 MiB each, 16 MiB total**. Ordinary metadata retains its smaller limits. Browser project-file opening allows at most 128 MiB for JSON escaping and wrapper overhead; this is not a larger source-text allowance. Detailed core and path limits are in [SCHEMA.md](SCHEMA.md).
 
-A v2 document is a saved project document, not a deployable MOD. Use the compiler/export path only after inspecting generated files and its explicit `engineVerified: false` boundary.
+Structurally valid drafts with native syntax/finite semantic errors or graph errors may be saved for repair. Unsafe shapes and paths are rejected; only semantically valid branches may be merged or compiled. The document layer performs no file, network, game, launcher, or player-profile I/O. Browser recovery is quota dependent and is not a backup; download the wrapper JSON for persistent work. All export evidence remains `engineVerified: false`.

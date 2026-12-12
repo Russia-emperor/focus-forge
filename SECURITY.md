@@ -11,7 +11,11 @@ Include the affected file/version, browser/OS, a minimal self-authored reproduct
 ## Security boundaries
 
 - Project and native imports are untrusted input. They must be size-bounded, schema checked, and rendered with DOM text APIs; never use `eval`, `innerHTML` with imported data, or dynamic script execution.
-- Native import intentionally supports a finite grammar. Unknown constructs must be rejected with file/line context rather than dropped.
+- Native import supports finite grammars. Default strict mode rejects constructs it cannot fully represent; explicit workspace mode preserves accepted unknown source text, comments, BOM and line endings. Unsupported grammar, unsafe paths and oversized inputs still reject with context. Never remove unknown content to manufacture a successful import.
+- Source-span edits must not comment out, concatenate or erase neighboring statements. Repeated fields and ambiguous scopes need explicit selection. Descriptor path edits must preserve dependencies and adjacent unknown fields; generated/native path or definition collisions must reject or become visible merge conflicts.
+- Source text is data for the editor, not executable JavaScript. Workspace grammar/finite checks do not validate every game command or external reference. Text export is deliberately limited; binary assets, direct ZIP input and arbitrary complete MOD compatibility are not supported.
 - Three-way merge requires an explicit common base and one lineage. Conflicts must remain visible until resolved; invalid output must not be committed.
-- Automatic browser recovery is not a backup. Important work should be saved as a local JSON file.
+- Legacy wrapper v2 fingerprints must be checked before schema2/wrapper3 migration; preserve stable identities and genuine ancestry. Native content merges as a whole file; two different file identities may not silently occupy the same case-insensitive path.
+- Automatic browser recovery is quota dependent and is not a backup. Save important work as wrapper JSON. Native source budgets (1024 files, 4 MiB each, 16 MiB UTF-8 total) remain independent of larger package/JSON receiving limits.
+- Public releases use an explicit reviewed standalone allowlist, regular files and hashes. Exclude game/MOD data, Terra Dawn private builds, personal projects/notes, browser profiles and credentials; inspect before upload and read back uploaded attachments to verify hashes. Do not overwrite old release assets or old test results.
 - Static and browser tests do not prove that generated content works in the game engine.

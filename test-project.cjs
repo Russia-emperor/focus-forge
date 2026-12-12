@@ -32,15 +32,17 @@ test('revision uses a standard SHA-256 content fingerprint over canonical wrappe
   const expected = crypto.createHash('sha256').update(canonical({ lineage: b.lineage, project: b.project, identities: b.identities, ancestors: b.ancestors }), 'utf8').digest('hex');
   assert.equal(fingerprint, expected);
 });
-test('v2 wrapper keeps core schema 1 and assigns stable UIDs to every entity', () => {
+test('v3 wrapper keeps core schema 2 and assigns stable UIDs to every entity', () => {
   const b = makeBase();
-  assert.equal(b.format, 'focus-forge-document'); assert.equal(b.formatVersion, 2); assert.equal(b.project.schemaVersion, 1);
-  assert.equal(b.identities.trees.length, 1); assert.equal(b.identities.focuses.length, 3); assert.equal(b.identities.ideas.length, 1); assert.equal(b.identities.templates.length, 1);
+  assert.equal(b.format, 'focus-forge-document'); assert.equal(b.formatVersion, 3); assert.equal(b.project.schemaVersion, 2);
+  assert.equal(b.identities.trees.length, 1); assert.equal(b.identities.focuses.length, 3); assert.equal(b.identities.ideas.length, 1); assert.equal(b.identities.templates.length, 1); assert.deepEqual(b.identities.nativeFiles, []);
   assert.equal(new Set(Object.values(b.identities).flat().map(x => x.uid)).size, 6);
   assert.deepEqual(Project.importDocument(b), b);
 });
 test('legacy v1 migration is independent and never infers a shared lineage from IDs', () => {
-  const b = makeBase(), v1 = clone(b.project), a = Project.importDocument(v1), c = Project.importDocument(v1);
+  const b = makeBase(), v1 = clone(b.project); v1.schemaVersion = 1; delete v1.nativeFiles;
+  const a = Project.importDocument(v1), c = Project.importDocument(v1);
+  assert.equal(a.formatVersion, 3); assert.equal(a.project.schemaVersion, 2); assert.deepEqual(a.project.nativeFiles, []);
   assert.equal(a.project.trees[0].nodes[0].id, c.project.trees[0].nodes[0].id);
   assert.notEqual(a.lineage.id, c.lineage.id);
   assert.throws(() => plan(b, a, c), e => e.code === 'wronglineage');
@@ -255,5 +257,37 @@ test('draft semantic errors may be saved, but semantically invalid branches cann
   const b = makeBase(), p = clone(b.project); node(p, 'left_path').prerequisites = [[]];
   const draft = Project.reconcileDocument(b, p); assert.equal(Project.importDocument(draft).project.trees[0].nodes.length, 3);
   assert.throws(() => plan(b, draft, b), e => e.code === 'semantic');
+});
+test('legacy wrapper 2 validates its original fingerprint before deterministic v3 migration', () => {
+  const b = makeBase(), legacy = clone(b);
+  legacy.formatVersion = 2; legacy.project.schemaVersion = 1;
+  delete legacy.project.nativeFiles; delete legacy.identities.nativeFiles;
+  legacy.ancestors = [];
+  const canonical = value => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']' : value && Object.getPrototypeOf(value) === Object.prototype ? '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}' : JSON.stringify(value);
+  const fingerprint = doc => crypto.createHash('sha256').update(canonical({ lineage: doc.lineage, project: doc.project, identities: doc.identities, ancestors: doc.ancestors }), 'utf8').digest('hex');
+  legacy.revision = 'ff_rev_legacy_fixture_' + fingerprint(legacy);
+  const before = clone(legacy), migrated = Project.importDocument(legacy), reopened = Project.importDocument(clone(legacy));
+  assert.deepEqual(migrated, reopened); assert.deepEqual(legacy, before);
+  assert.equal(migrated.formatVersion, 3); assert.equal(migrated.project.schemaVersion, 2);
+  assert.deepEqual(migrated.lineage, legacy.lineage); assert.deepEqual(migrated.project.nativeFiles, []);
+  for (const kind of ['trees', 'focuses', 'ideas', 'templates']) assert.deepEqual(migrated.identities[kind], legacy.identities[kind]);
+  assert.deepEqual(migrated.identities.nativeFiles, []);
+  assert.ok(migrated.ancestors.some(a => a.revision === legacy.revision && a.fingerprint === legacy.revision));
+  const changed = clone(legacy); changed.project.name = 'tampered legacy payload';
+  assert.throws(() => Project.importDocument(changed), e => e.code === 'revision');
+  const invalidIdentity = clone(legacy); invalidIdentity.identities.focuses[0].id = 'missing';
+  assert.throws(() => Project.importDocument(invalidIdentity), e => e.code === 'identity');
+  function legacyBranch(change, token) {
+    const doc = clone(legacy); change(doc.project);
+    doc.ancestors.push({ lineageId: legacy.lineage.id, revision: legacy.revision, fingerprint: legacy.revision });
+    doc.revision = 'ff_rev_legacy_' + token + '_' + fingerprint(doc); return doc;
+  }
+  const local = legacyBranch(p => { p.name = 'Legacy local'; }, 'local');
+  const incoming = legacyBranch(p => { p.notes = 'Legacy incoming'; }, 'incoming');
+  const m = plan(legacy, local, incoming); assert.equal(m.conflicts.length, 0);
+  const result = Project.applyMerge(m, {});
+  assert.equal(result.project.name, 'Legacy local'); assert.equal(result.project.notes, 'Legacy incoming');
+  assert.equal(result.formatVersion, 3); assert.deepEqual(result.lineage, legacy.lineage);
+  assert.deepEqual(Project.importDocument(result), result);
 });
 console.log('\nFocus Forge project wrapper: ' + passed + ' tests passed.');

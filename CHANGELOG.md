@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0-alpha — country and native text workspace
+
+- Adds schema 2 with exact `nativeFiles: [{id,path,content}]` and a source-preserving UTF-8 workspace, alongside the existing single-tree structured editor.
+- Adds multi-country politics, diplomacy, initial land OOB templates/deployed divisions, and initial technology level forms; other accepted native text uses AST/full-source editing. All game content is not yet covered by semantic forms.
+- Adds wrapper format 3 with stable native file UIDs, verified deterministic v2 migration, 512-head rolling ancestry, atomic whole-text content merge and explicit native path collision handling. Legacy schema 1 compiler output remains supported for old-package verification.
+- Preserves accepted unknown fields, repeated blocks, comments, BOM and CRLF; source-span edits and descriptor path updates retain adjacent content and dependencies. Default strict import remains closed; workspace import is explicit. Mixed structured/native packages must be fully imported rather than partially extracting their source files.
+- Exports native files at original paths, with complete baseline and external dependency warnings. A native-only project does not emit a replacement generated focus tree. OOB template renames synchronize scoped deployed references and reject shadowing ambiguity.
+- Adds self-authored country fixtures and new module/browser round-trip suites. Actual results and source hashes are recorded separately in [0.3 test evidence](TESTED-0.3.0.md); old [test records](TESTED.md) remain historical. No passing count or publication state is implied by this change list.
+- Source budgets remain 1024 files / 4 MiB each / 16 MiB total UTF-8, with separate larger package and JSON receiving limits. No direct ZIP input, binary asset editing, natural-language compilation, arbitrary full-MOD promise or game-engine verification. `engineVerified=false`.
+
 ## 0.2.0-alpha — independently verified release candidate
 
 - Introduces a separate project wrapper format version 2 with explicit lineage and stable entity identities; the compiler's core schema remains version 1.

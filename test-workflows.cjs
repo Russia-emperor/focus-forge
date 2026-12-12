@@ -19,7 +19,7 @@ const downloads = path.join(OUT, 'downloads');
 const fixtureDir = path.join(OUT, 'fixtures');
 const profile = path.join(OUT, 'owned-browser-profile');
 const EXE = process.env.FOCUS_FORGE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const FUNCTION_FILES = ['index.html', 'core.js', 'project.js', 'native-import.js', 'app.js', 'workflow-ui.js', 'style.css'];
+const FUNCTION_FILES = ['index.html', 'core.js', 'project.js', 'native-import.js', 'app.js', 'workflow-ui.js', 'native-workspace.js', 'native-ui.js', 'style.css'];
 fs.mkdirSync(downloads, { recursive: true });
 fs.mkdirSync(fixtureDir, { recursive: true });
 const startedAt = new Date().toISOString();
@@ -195,33 +195,36 @@ async function main() {
   await waitFor(() => evaluate('!!window.FocusForgeApp&&!!window.FocusForgeProject&&!!window.FocusForgeNative'), 'application boot');
   check('isolated_blank_boot', await evaluate('FocusForgeApp.snapshot().trees[0].nodes.length===0&&document.getElementById("recovery").hidden'));
 
-  const baseProject = makeProject(), base = P.newDocument(baseProject), basePath = fixture('base-v2.json', base), legacyPath = fixture('legacy-v1.json', baseProject);
+  const baseProject = makeProject(), base = P.newDocument(baseProject), basePath = fixture('base-v3.json', base);
+  const legacyProject = clone(baseProject); legacyProject.schemaVersion = 1; delete legacyProject.nativeFiles;
+  const legacyPath = fixture('legacy-v1.json', legacyProject);
+  check('legacy_fixture_is_actual_schema1_without_native_files', legacyProject.schemaVersion === 1 && !Object.hasOwn(legacyProject, 'nativeFiles'));
   const cleanIncoming = branch(base, project => { project.notes = 'incoming project notes'; findNode(project, 'right_path').description = 'incoming right description'; });
-  const cleanIncomingPath = fixture('incoming-clean-v2.json', cleanIncoming);
+  const cleanIncomingPath = fixture('incoming-clean-v3.json', cleanIncoming);
 
-  await runCase('legacy-migration-and-v2-identity-roundtrip', async () => {
+  await runCase('legacy-migration-and-v3-identity-roundtrip', async () => {
     await loadProject(legacyPath, baseProject); const migratedA = await documentValue();
-    check('v1_migrates_to_v2_core1', migratedA.format === 'focus-forge-document' && migratedA.formatVersion === 2 && migratedA.project.schemaVersion === 1);
-    check('v1_migration_identity_covers_all_entity_kinds', migratedA.identities.trees.length === 1 && migratedA.identities.focuses.length === 3 && migratedA.identities.ideas.length === 1 && migratedA.identities.templates.length === 1);
+    check('v1_migrates_to_v3_core2', migratedA.format === 'focus-forge-document' && migratedA.formatVersion === 3 && migratedA.project.schemaVersion === 2 && same(migratedA.project.nativeFiles, []));
+    check('v1_migration_identity_covers_all_entity_kinds', migratedA.identities.trees.length === 1 && migratedA.identities.focuses.length === 3 && migratedA.identities.ideas.length === 1 && migratedA.identities.templates.length === 1 && same(migratedA.identities.nativeFiles, []));
     await loadProject(legacyPath, baseProject); const migratedB = await documentValue();
     check('same_v1_import_mints_independent_lineage', migratedA.lineage.id !== migratedB.lineage.id && migratedA.lineage.root !== migratedB.lineage.root);
     check('same_v1_import_does_not_guess_stable_uids', migratedA.identities.focuses.every(a => !migratedB.identities.focuses.some(b => a.uid === b.uid)));
     await click('saveProject');
     const filename = baseProject.id + '.focus-forge.json';
-    await waitFor(() => fs.existsSync(path.join(downloads, filename)), 'actual v2 JSON download');
+    await waitFor(() => fs.existsSync(path.join(downloads, filename)), 'actual v3 JSON download');
     const saved = JSON.parse(fs.readFileSync(path.join(downloads, filename), 'utf8'));
-    check('downloaded_v2_preserves_entire_document_and_identity', same(saved, migratedB));
-    await reloadForRecovery('v2 identity');
+    check('downloaded_v3_preserves_entire_document_and_identity', same(saved, migratedB));
+    await reloadForRecovery('v3 identity');
     await click('restore');
-    check('recovery_restores_exact_v2_document_identity', same(await documentValue(), migratedB));
+    check('recovery_restores_exact_v3_document_identity', same(await documentValue(), migratedB));
     await loadProject(basePath, baseProject);
     await loadProject(path.join(downloads, filename), baseProject);
-    check('real_file_open_v2_preserves_revision_lineage_and_uids', same(await documentValue(), migratedB));
+    check('real_file_open_v3_preserves_revision_lineage_and_uids', same(await documentValue(), migratedB));
   });
 
   await runCase('held-drag-save-and-beforeunload-identity-recovery', async () => {
     const initial = P.newDocument(makeProject('held_drag_fixture'));
-    await loadProject(fixture('held-drag-v2.json', initial), initial.project);
+    await loadProject(fixture('held-drag-v3.json', initial), initial.project);
     const storage = () => evaluate("Object.fromEntries(Object.keys(localStorage).filter(key=>key.startsWith('FocusForge.project.')).sort().map(key=>[key,localStorage.getItem(key)]))");
     const storageBefore = await storage();
     await input('projectNotes', 'queued input immediately before held drag');
@@ -259,7 +262,7 @@ async function main() {
 
   await runCase('rolling-history-600-trusted-inputs-save-and-recover', async () => {
     const initial = P.newDocument(makeProject('rolling_history_fixture'));
-    await loadProject(fixture('rolling-history-v2.json', initial), initial.project);
+    await loadProject(fixture('rolling-history-v3.json', initial), initial.project);
     // CDP inserts trusted browser input, exercising the actual UI handler once per edit.
     // The observer reads committed state only; it never calls reconciliation or replaces app state.
     await evaluate(`(()=>{const el=document.getElementById('projectNotes');const observed={events:0,trusted:0,mismatches:[],revisions:[]};const listener=event=>{observed.events++;if(event.isTrusted)observed.trusted++;const doc=FocusForgeApp.document();observed.revisions.push(doc.revision);if(doc.project.notes!=='x'.repeat(observed.events))observed.mismatches.push({input:observed.events,noteLength:doc.project.notes.length,status:document.getElementById('status').textContent});};el.addEventListener('input',listener);window.__workflowRollingInputs={observed,remove:()=>el.removeEventListener('input',listener)};el.focus();el.select();})()`);
@@ -317,7 +320,7 @@ async function main() {
     await input('focusName', 'Local root title'); await input('focusNotes', 'local conflict note');
     const local = await documentValue();
     const incoming = branch(base, project => { project.name = 'Incoming conflict title'; findNode(project, 'root_focus').name = 'Incoming root title'; findNode(project, 'root_focus').notes = 'incoming conflict note'; });
-    const incomingPath = fixture('incoming-conflict-v2.json', incoming);
+    const incomingPath = fixture('incoming-conflict-v3.json', incoming);
     const expectedPlan = P.planMerge(base, local, incoming);
     let preview = await previewMerge(basePath, incomingPath);
     check('multiple_conflicts_render_actual_separate_radio_groups', preview.groups.length === 3 && new Set(preview.groups.map(group => group.name)).size === 3 && same(preview.groups.map(group => group.id).sort(), expectedPlan.conflicts.map(conflict => conflict.id).sort()), preview);
@@ -346,12 +349,12 @@ async function main() {
     let preview = await previewMerge(null, cleanIncomingPath);
     check('missing_base_picker_blocks_apply', preview.disabled && preview.text.includes('同时选择') && same(await documentValue(), local), preview);
     await click('mergeCancel'); await delay(40);
-    const unrelated = P.newDocument(baseProject), unrelatedPath = fixture('unrelated-same-ids-v2.json', unrelated);
+    const unrelated = P.newDocument(baseProject), unrelatedPath = fixture('unrelated-same-ids-v3.json', unrelated);
     preview = await previewMerge(basePath, unrelatedPath);
     check('different_lineage_rejected_without_overwrite', preview.disabled && preview.text.startsWith('拒绝合并') && /lineage/i.test(preview.text) && same(await documentValue(), local), preview);
     await click('mergeCancel'); await delay(40);
     const nonAncestor = branch(base, project => { project.notes = 'this is not shared base'; });
-    preview = await previewMerge(fixture('not-common-ancestor-v2.json', nonAncestor), cleanIncomingPath);
+    preview = await previewMerge(fixture('not-common-ancestor-v3.json', nonAncestor), cleanIncomingPath);
     check('same_lineage_nonancestor_base_is_rejected', preview.disabled && preview.text.startsWith('拒绝合并') && /ancestor|base/i.test(preview.text) && same(await documentValue(), local), preview);
     await click('mergeCancel'); await delay(40);
   });
