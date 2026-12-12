@@ -8,6 +8,7 @@
 
 - 官方源码与发行页：[Russia-emperor/focus-forge](https://github.com/Russia-emperor/focus-forge) · [Releases](https://github.com/Russia-emperor/focus-forge/releases)。
 - 下载发行 ZIP 后**完整解压**，双击 [index.html](index.html) 或 Windows 下的 [Open-Focus-Forge.cmd](Open-Focus-Forge.cmd)。不要只复制 HTML 而遗漏相邻脚本。
+- 点击工具栏“帮助 / 常见问题”，在新标签页打开 [离线 Q&A](FAQ.html)：逐项说明导出文件的安装位置、描述符、工程 JSON 与常见排错。帮助页保留在发行包内，无需联网，当前工程继续留在原标签页。
 - 日常使用不需要 Node.js、Python、服务器、联网或游戏安装。工程只在浏览器内处理，不上传到 GitHub 或其他服务。
 - 需要支持现代 JavaScript、文件下载和 `<dialog>` 的浏览器；本机回归使用 Microsoft Edge。原生目录导入还需要 `webkitdirectory`，建议 Edge/Chromium。
 

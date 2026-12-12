@@ -2,6 +2,7 @@
 
 ## 0.3.0-alpha — country and native text workspace
 
+- Adds an offline Help / FAQ toolbar entry covering installation paths, descriptors, native scripts/localisation, saved JSON, dependencies and common round-trip questions. Help opens in a separate tab while the current project stays open.
 - Adds schema 2 with exact `nativeFiles: [{id,path,content}]` and a source-preserving UTF-8 workspace, alongside the existing single-tree structured editor.
 - Adds multi-country politics, diplomacy, initial land OOB templates/deployed divisions, and initial technology level forms; other accepted native text uses AST/full-source editing. All game content is not yet covered by semantic forms.
 - Adds wrapper format 3 with stable native file UIDs, verified deterministic v2 migration, 512-head rolling ancestry, atomic whole-text content merge and explicit native path collision handling. Legacy schema 1 compiler output remains supported for old-package verification.

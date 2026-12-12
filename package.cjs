@@ -7,7 +7,7 @@ const VERSION = '0.3.0-alpha', WRAPPER = 'focus-forge-' + VERSION;
 const names = [
   'index.html', 'app.js', 'style.css', 'core.js', 'project.js',
   'native-import.js', 'workflow-ui.js', 'native-workspace.js', 'native-ui.js',
-  'README.md', 'LICENSE', 'TESTED.md', 'TESTED-0.3.0.md', 'COVERAGE.md',
+  'README.md', 'FAQ.html', 'LICENSE', 'TESTED.md', 'TESTED-0.3.0.md', 'COVERAGE.md',
   'SCHEMA.md', 'PROJECT-FORMAT.md', 'IMPORT-FORMAT.md', 'native-evidence.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
   'test-core.cjs', 'test-project.cjs', 'test-project-v3.cjs', 'test-native-import.cjs',

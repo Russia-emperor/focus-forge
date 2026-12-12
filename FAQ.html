@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Focus Forge 帮助 · 常见问题 Q&amp;A</title>
+<style>
+:root{color-scheme:dark;--bg:#101822;--card:#192534;--line:#40546a;--ink:#e5edf5;--muted:#b8c8d7;--link:#a7d5ff;--accent:#efd18b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:24px 20px 60px}a{color:var(--link);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:5px}h1{font-size:clamp(25px,5vw,36px);line-height:1.3;margin:.6em 0}h2{font-size:22px;margin:1.8em 0 .6em}h3{font-size:18px;margin:1.2em 0 .5em}p{margin:.7em 0}.intro{color:var(--muted)}.back{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none}.notice{padding:14px 18px;border-left:4px solid var(--accent);background:#282a2b;border-radius:4px;margin:20px 0}.toc{display:flex;flex-wrap:wrap;gap:8px 18px;padding:14px 0;border-block:1px solid var(--line)}details{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:14px 0;padding:0 18px}summary{cursor:pointer;font-weight:700;padding:16px 0;line-height:1.5}details[open]{padding-bottom:12px}code{font: .91em/1.6 Consolas,monospace;background:#0e1721;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{background:#0e1721;padding:16px;border-radius:7px;overflow:auto;font:14px/1.65 Consolas,"Microsoft YaHei",monospace;white-space:pre}pre code{padding:0;background:none;overflow-wrap:normal}.table-wrap{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;min-width:620px}th,td{border:1px solid var(--line);text-align:left;padding:11px 13px;vertical-align:top}th{background:#233447}ul,ol{padding-left:1.6em}li{margin:.45em 0}.small,footer{color:var(--muted);font-size:14px}footer{border-top:1px solid var(--line);padding-top:20px;margin-top:36px}.tag{font-size:14px;color:var(--accent);font-weight:700}.table-wrap:focus-visible{outline:3px solid var(--accent)}@media(max-width:600px){main{padding:18px 12px 40px}details{padding-inline:13px}summary{padding-block:14px}pre{padding:12px;font-size:12px}.notice{padding:12px 14px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{:root{color-scheme:light;--bg:white;--card:white;--ink:black;--muted:#333;--line:#aaa;--link:#124c79}body{font-size:11pt}.back,.toc{display:none}main{max-width:none;padding:0}details{break-inside:avoid}pre,code{background:#f1f1f1;color:black}.notice{background:#f5f5ef}summary{font-size:12pt}}
+</style>
+</head>
+<body>
+<main id="top">
+<a class="back" href="index.html">← 返回编辑器</a>
+<p class="tag">FOCUS FORGE · 0.3.0-alpha · 离线帮助</p>
+<h1>常见问题 Q&amp;A</h1>
+<p class="intro">从保存工程到安装测试补丁：这里说明各类下载文件是什么、该放在哪里，以及导入、恢复和校验的常见问题。本页自包含，无需网络或 JavaScript。</p>
+<div class="notice"><strong>先分清两种保存：</strong>“保存工程”下载可继续编辑的 JSON；“导出 MOD ZIP”下载包含原生游戏文件的补丁包。JSON 本身不能当作 MOD 安装。所有导出保持 <code>engineVerified=false</code>，工具检查通过不代表游戏实测通过。</div>
+<nav class="toc" aria-label="帮助主题">
+<a href="#start">首次使用</a><a href="#install">安装与文件夹</a><a href="#files">文件用途</a><a href="#edit">编辑与导入</a><a href="#recovery">保存与恢复</a><a href="#errors">错误与依赖</a>
+</nav>
+
+<section id="start" aria-labelledby="start-title">
+<h2 id="start-title">首次使用</h2>
+<details open>
+<summary>Q：第一次使用，应该按什么顺序操作？</summary>
+<ol>
+<li>将下载的 <strong>Focus Forge 工具发行 ZIP</strong>完整解压到自己的工具文件夹，打开其中的 <code>index.html</code>。Windows 也可使用随包的启动命令文件。保留相邻脚本文件，不要只取出 HTML。</li>
+<li>设计国策时，选择目标环境已经存在的国家，填写项目 ID、树 ID，添加国策、精神或编制。编辑开局国家配置时，进入“国家与原生工作区”，导入目标环境的完整原生文件。</li>
+<li>在表单中点击“应用”或“添加”，让输入进入工程。先点击“保存工程”下载备份，再运行“校验”。</li>
+<li>修正错误、阅读依赖警告后，点击“导出 MOD ZIP”。按照下面的目录示例解压到用户 MOD 目录，并阅读包内安装说明。</li>
+<li>在游戏启动器中配置所需主 MOD、DLC 和播放集。实际效果需要在自己单独的测试环境、新开局中核验；编辑器不会替你安装或启动游戏。</li>
+</ol>
+<p>工具不要求安装 Node.js 或 npm，也不需要服务器。开发测试使用 Node.js 22+，这不影响日常离线使用。</p>
+</details>
+<details>
+<summary>Q：工具发行 ZIP 和我点“导出 MOD ZIP”得到的 ZIP 是一回事吗？</summary>
+<p>不是。<strong>工具发行 ZIP</strong>包含编辑器页面、代码、帮助和自有样例，解压后用来运行编辑器。<strong>工程导出的 MOD ZIP</strong>才包含该工程的原生脚本、描述文件和本地化。</p>
+<p>保存下来的 <code>项目ID.focus-forge.json</code>是另一种文件：用“打开工程”继续编辑。请分别保留工具、工程备份和导出补丁，避免把工具代码或工程 JSON 当成可安装的 MOD。</p>
+</details>
+<details>
+<summary>Q：Focus Forge 独立版导出和 Terra Dawn 自用补丁是同一种东西吗？</summary>
+<p>不是。本页以<strong>公开独立版 Focus Forge 0.3 的实际导出结构</strong>为准：它生成 <code>focus_forge_ID.mod</code> 与同名内容文件夹，面向用户自己的 Hearts of Iron IV 用户 MOD 目录。</p>
+<p>Terra Dawn 自用补丁是另一个私有适配项目，可能保留 Terra Dawn 现有的多树、MOD 数据和专用工程结构。它不属于公开独立版 Focus Forge 包。Terra Dawn 的素材、MOD 文件、私人工程或生成器文件不能混入独立工具的公开源码和发行包，也不能把独立版的单树结构误当成 Terra Dawn 的完整工程。</p>
+<p>如果你在使用公开独立版，请按本页的 <code>focus_forge_ID</code> 文件夹、同级 <code>.mod</code> 和原生路径说明操作。自用适配项目的导出说明应以它自己的版本文档为准；两种文件不要混放、互相覆盖或上传到公开仓库。</p>
+</details>
+
+<details>
+<summary>Q：打开自带的 AAA／BBB 国家样例就能直接进游戏玩吗？</summary>
+<p>不能。国家工作区样例中的 <code>AAA</code>、<code>BBB</code>是虚构 TAG，目的是演示政治、外交、OOB、科技及文件往返。样例不是原版完整国家，也没有创建相应领土、地图、旗帜和全部外部定义。</p>
+<p>教学样例即使通过静态校验，也不能据此认定为可玩的完整 MOD。实际项目应使用目标环境存在的国家与完整基底，并核对州、省份、单位、科技、人物及其它引用。</p>
+</details>
+</section>
+
+<section id="install" aria-labelledby="install-title">
+<h2 id="install-title">安装与文件夹</h2>
+<details open>
+<summary>Q：导出的 MOD 文件放到哪个文件夹？</summary>
+<p>通常放入 Windows 的<strong>用户文档目录</strong>：</p>
+<pre><code>文档\Paradox Interactive\Hearts of Iron IV\mod\</code></pre>
+<p>常见绝对路径形式如下，尖括号部分是占位说明，不是真实用户名：</p>
+<pre><code>C:\Users\&lt;你的Windows账户&gt;\Documents\Paradox Interactive\Hearts of Iron IV\mod\</code></pre>
+<p>如果 Windows 将“文档”重定向到了 OneDrive 或其它位置，请在文件资源管理器中打开自己的“文档”，定位实际使用的 <code>Paradox Interactive\Hearts of Iron IV\mod</code>。不要仅凭上面的示例新建另一套无人使用的文档路径。</p>
+<div class="notice"><strong>游戏安装目录与用户 MOD 目录不同。</strong>Steam／其它平台安装的游戏文件夹不是这里的安装目标。不要将补丁直接复制进游戏安装目录，也不要改动原版文件、玩家存档或设置。编辑器自身不会写入这些目录。</div>
+</details>
+<details open>
+<summary>Q：项目 ID 为 my_patch，解压后应该是什么结构？</summary>
+<p>将导出 ZIP 中的 <code>focus_forge_my_patch</code>文件夹与<strong>同级</strong>的 <code>focus_forge_my_patch.mod</code>一起放在用户 <code>mod</code>目录下：</p>
+<pre><code>文档\Paradox Interactive\Hearts of Iron IV\mod\
+├─ focus_forge_my_patch.mod
+├─ focus_forge_my_patch\
+│  ├─ descriptor.mod
+│  ├─ common\
+│  │  ├─ national_focus\…                 （有结构化国策时）
+│  │  ├─ ideas\…                          （有精神定义时）
+│  │  └─ scripted_effects\…               （有结构化编制时）
+│  ├─ history\…                          （工程包含原生文件时）
+│  ├─ localisation\
+│  │  ├─ simp_chinese\…_l_simp_chinese.yml
+│  │  └─ english\…_l_english.yml
+│  ├─ focus-forge-project.json
+│  └─ focus-forge-dependencies.json
+└─ README-focus-forge.txt</code></pre>
+<p><code>my_patch</code>换成自己的项目 ID。只有工程实际包含的原生文件才会出现相应目录；空的结构化树可以配合原生工作区导出，此时不生成替代国策树文件。</p>
+<p><strong>避免多套一层 ZIP 文件夹。</strong>如果解压软件生成了外层 <code>my_patch-mod</code>，请打开它，将里面的 <code>focus_forge_my_patch</code>和同级 <code>.mod</code>放到上述位置。外置描述文件的路径应指向 <code>mod/focus_forge_my_patch</code>，不应指向额外的包装层。</p>
+<p>保留完整原始导出包和它的说明文件，以便之后重新导入并核对。不同项目或版本最好另存备份，避免混合两次导出的文件。</p>
+</details>
+<details>
+<summary>Q：为什么有两个描述文件？能只保留一个吗？</summary>
+<div class="table-wrap" role="region" aria-label="两种描述文件用途" tabindex="0">
+<table>
+<thead><tr><th>文件位置</th><th>用途</th><th>摆放要点</th></tr></thead>
+<tbody>
+<tr><td><code>mod/focus_forge_ID.mod</code></td><td>外置 MOD 描述文件，供启动器发现本地补丁，包含指向实际内容目录的安装路径。</td><td>和 <code>focus_forge_ID</code>文件夹同级，文件名和路径保持匹配。</td></tr>
+<tr><td><code>mod/focus_forge_ID/descriptor.mod</code></td><td>内容目录内的 MOD 元数据，描述名称、版本及可能存在的依赖等。</td><td>留在内容目录内部，不拿它代替外置文件。</td></tr>
+</tbody>
+</table>
+</div>
+<p>请保留两者。自动生成时，外置文件带安装路径，内部描述文件不需要再套一次内容目录。工程若导入了自己的 <code>descriptor.mod</code>，内部原文会保留，外置文件只精确更新或新增唯一根路径字段，其它依赖、注释与声明保留。重复路径项会阻止导出。</p>
+<p>描述文件中的依赖不会自动下载或启用。若用户原描述文件含 <code>replace_path</code>，该声明也会保留；请理解它会替换哪些目标内容后再安装。</p>
+</details>
+</section>
+
+<section id="files" aria-labelledby="files-title">
+<h2 id="files-title">每类导出文件的用途</h2>
+<details open>
+<summary>Q：国策、精神、开局军队、科技等文件分别放在哪里？</summary>
+<p>下表路径<strong>均相对于内容文件夹 <code>focus_forge_ID/</code></strong>。通常整包解压即可，不需要逐个搬运。原生工作区文件保持导入时的相对路径与文件名；随意改名可能改变覆盖目标或使引用失效。</p>
+<div class="table-wrap" role="region" aria-label="原生文件路径与用途" tabindex="0">
+<table>
+<thead><tr><th>相对目录／文件</th><th>用途</th><th>引用与使用注意</th></tr></thead>
+<tbody>
+<tr><td><code>common/national_focus/</code></td><td>国策树定义、国策位置、前置、条件与效果。结构化树有节点时会生成相应文件。</td><td>树选择依赖目标 TAG、权重和其它 MOD；不能只复制本地化而遗漏国策定义。</td></tr>
+<tr><td><code>common/ideas/</code></td><td>国家精神、法律及其它 ideas 定义；工程中的结构化精神写到这里。</td><td>历史中的添加精神／法律语句引用定义 ID，只有引用不会自动建立完整定义。</td></tr>
+<tr><td><code>common/scripted_effects/</code></td><td>工程结构化编制的初始化效果；在国策脚本生成师之前建立对应编制。</td><td>配套脚本要一起保留；它不等于开局军队 OOB，也不创建正常招募队列。</td></tr>
+<tr><td><code>history/countries/</code></td><td>各国开局与日期历史：政治、初始科技、人物／法律引用、外交以及 OOB 注册等。</td><td>使用目标环境的完整文件及原路径；日期、DLC 和国家作用域会影响实际执行。</td></tr>
+<tr><td><code>history/units/</code></td><td>OOB：初始编制、实际部署师和其它部队内容。</td><td>文件名须和国家 history 中的 OOB 引用匹配。陆军部署的 <code>location</code>是省份 ID，不是州 ID。</td></tr>
+<tr><td><code>common/characters/</code></td><td>人物与顾问角色定义，来自明确加入的原生文件。</td><td>人物招募、顾问任免引用相应 ID；引用不附带人物图片或其它素材。</td></tr>
+<tr><td><code>common/technologies/</code></td><td>科技定义、前置和科研配置等原生内容。</td><td>国家初始解锁写在 history 的 <code>set_technology</code>中；解锁记录和科技定义是不同层次。</td></tr>
+<tr><td><code>common/opinion_modifiers/</code></td><td>外交关系修正定义。</td><td>外交语句中引用的修正须在此或目标环境中存在；并非显示名称相同就能匹配。</td></tr>
+<tr><td><code>common/factions/</code> 等其它原路径</td><td>工程接收的阵营模板或其它受支持原生文本。</td><td>未知文本保留不代表全部原生语义已校验；外部定义、DLC 和资源仍需核对。</td></tr>
+<tr><td><code>localisation/simp_chinese/</code><br><code>localisation/english/</code></td><td>名称与描述的本地化文件。</td><td>自动生成的两种语言文件使用 UTF-8 BOM。原生工作区本地化按输入原文保留，不自动修正编码、语言头或键。</td></tr>
+</tbody>
+</table>
+</div>
+<p>这些目录按工程内容生成或保留。它们不是一份任意完整 MOD 的全部必需文件清单；目标国家、地图、单位、装备、图标、其它资产和主 MOD 依赖不会凭空补齐。</p>
+</details>
+<details>
+<summary>Q：两个 JSON 和 README 要不要放进游戏脚本目录？</summary>
+<div class="table-wrap" role="region" aria-label="工程与说明文件用途" tabindex="0">
+<table>
+<thead><tr><th>文件</th><th>用途与摆放</th></tr></thead>
+<tbody>
+<tr><td><code>项目ID.focus-forge.json</code></td><td>“保存工程”单独下载的完整编辑文档，含稳定身份、谱系、备注与原生全文。存放在自己的工程备份文件夹，用“打开工程”恢复；不靠放进游戏 MOD 目录安装。</td></tr>
+<tr><td><code>focus-forge-project.json</code></td><td>MOD 内容目录中的内嵌 core 工程，供完整导出包核对、原生重导入和继续编辑使用。保留原位置；它不单独构成 MOD，也不包含原包装文档的完整 UID／谱系。</td></tr>
+<tr><td><code>focus-forge-dependencies.json</code></td><td>MOD 内容目录中的依赖与静态警告说明，列出原生文件、国家及其它引用信息。它不是游戏原生命令，不会帮你自动创建依赖对象或启用主 MOD。</td></tr>
+<tr><td><code>README-focus-forge.txt</code></td><td>导出根目录的安装和限制说明。先阅读，和完整导出包一起保留，不改名放入 <code>common</code> 或 <code>history</code>。</td></tr>
+<tr><td><code>项目ID-notes.md</code></td><td>单独导出的设计备注。自己保存查阅；备注不会自动转成游戏效果。</td></tr>
+</tbody>
+</table>
+</div>
+<p>内嵌工程及依赖说明帮助往返验证，不能代替原生脚本和启动器描述文件。请同时保存单独下载的工程 JSON，尤其是需要继续三方合并的项目。</p>
+</details>
+</section>
+
+<section id="edit" aria-labelledby="edit-title">
+<h2 id="edit-title">编辑与导入</h2>
+<details>
+<summary>Q：为什么必须导入完整国家 history？只新建我想改的字段不行吗？</summary>
+<p>国家历史按相同路径<strong>完整文件覆盖</strong>。补丁中的少量字段不会自动补回游戏原文件的其它开局内容。漏掉首都、角色、OOB、日期块或 DLC 分支，可能改变你没打算改的行为。</p>
+<p>先从目标游戏／主 MOD 的对应版本取得自己有权使用的完整文件，保留原相对路径，再改选中的字段。不要将自己的 MOD 数据、游戏素材或私人工程上传到独立工具的公开仓库。编辑器只接收你选择的数据，不会自动扫描安装目录。</p>
+</details>
+<details>
+<summary>Q：单树编辑器为什么又能编辑多国？</summary>
+<p>结构化画布仍针对<strong>一个已有国家的一棵树</strong>，顶部 TAG 决定这棵生成树的目标。原生工作区则保存多份原路径文本，可同时包含多国 history、多个 OOB 和原生科技／国策等文件。</p>
+<p>修改顶部 TAG 不会把所有原生文件自动改为该国，也不会新建国家。其它政治系统、完整角色／法律、海空与复杂 OOB 等可在已接收文本中用 AST／全文编辑，但没有全部专用语义表单；图片、音频等二进制资产不支持。“所有游戏内容”尚未完全覆盖。</p>
+</details>
+<details>
+<summary>Q：顶部“导入原生文件”和工作区“加入已解压原生目录”该选哪个？</summary>
+<ul>
+<li><strong>恢复整份 Forge 导出包：</strong>使用顶部“导入原生文件”，先预览，再替换当前工程。国策、精神、结构化编制与原生文件一起恢复。默认严格导入也支持文档列出的有限手写国策子集。</li>
+<li><strong>给当前工程增加原生文本：</strong>进入“国家与原生工作区”，选择已解压内容根目录，预览后加入。此模式保留接收的未知字段和注释；重复路径整批拒绝。</li>
+<li><strong>Forge 包同时含结构化内容和原生文件：</strong>使用顶部完整导入。加入目录入口会拒绝只取原生文件而遗漏结构化国策、精神或编制。</li>
+</ul>
+<p>发现内嵌工程时，会重编译并逐文件比对；缺失、额外或被手工更改的配套文件都会拒绝。不要随手删除报错文件来“导入成功”，先判断它是否包含需要保留的数据。</p>
+</details>
+<details>
+<summary>Q：能直接把 ZIP 拖进去吗？该选择哪一层文件夹？</summary>
+<p>当前<strong>不支持直接 ZIP 输入</strong>，先解压。加入普通原生目录时，选择内部有 <code>common</code>、<code>history</code>等目录的内容根；完整 Forge 导入可选择包含外置 <code>.mod</code>与内容文件夹的导出根，也可选择含内嵌工程 JSON 的内部内容根。</p>
+<p>目录选择只去掉你选中的最外一层目录名，其余路径保留。只选一个 <code>countries</code>子目录可能使导入路径丢掉 <code>history/countries/</code>，从而被拒绝。请保留正确层级。</p>
+</details>
+<details>
+<summary>Q：未知字段、注释和重复块会被删除吗？</summary>
+<p>显式原生工作区以原文为准，保留已接收文件的未知字段、注释、BOM、CRLF 和重复块。AST／表单只修改选中的文本范围；同一作用域重复字段需要在 AST 中明确选择，不会猜测合并。</p>
+<p>默认严格手写国策导入仅接受能完整表示的有限子集，无法表示时直接拒绝。工作区语法也有边界；无法解析或超预算的内容会拒绝，保留未知文本不代表工具已理解它的游戏语义。</p>
+</details>
+<details>
+<summary>Q：初始军队数量、国策“生成师”和初始科技有什么区别？</summary>
+<p>初始军队页修改 OOB 的编制和真实部署师条目。批量填 4 会增加 4 条部署记录；现有部队仍保留，想改总数时须同时核对原有条目。位置填写省份 ID。编制改名会同步明确作用域中的部署引用；遇到嵌套同名定义会拒绝歧义改名，跨文件引用需要另外核对。</p>
+<p>国策“生成师”是效果触发后的有条件脚本生成，不能代替开局 OOB，也不等于正常招募训练。编辑器不保证实际消耗库存或人力。</p>
+<p>初始科技页改的是国家的 <code>set_technology</code>直接等级：通常 1 为解锁，0 写入未解锁／撤销等级；“移除记录”本身不能保证撤销目标环境已经赋予的科技。科技树定义、前置、装备模型和 DLC 条件仍须另行核对。</p>
+</details>
+</section>
+
+<section id="recovery" aria-labelledby="recovery-title">
+<h2 id="recovery-title">保存、待提交内容与恢复</h2>
+<details>
+<summary>Q：输入完就自动保存了吗？为什么保存被阻止？</summary>
+<p>普通专用表单需要点击对应“应用／添加”按钮；尚未应用的选择器不是工程内容。原生全文显示“尚未应用”时，切换文件、关闭工作区或保存前会尝试解析并提交。若语法错误或原文件已被其它操作改变，会阻止提交，请先修复，或复制保留草稿后明确撤销未应用全文。</p>
+<p>保存／导出也会提交正在输入的对象 ID。无效 ID 会阻止操作。结构正确但有有限语义错误的已提交工程可作为草稿保存，导出与合并前必须修正；危险路径、损坏结构或超预算数据不能靠保存绕过。</p>
+</details>
+<details>
+<summary>Q：浏览器恢复副本、撤销和工程备份分别保留多久？</summary>
+<p>编辑器提供浏览器双槽恢复，发现旧进度时先选择恢复或保留当前工程，再允许更新旧副本。它受浏览器位置、隐私模式、清理操作和 localStorage 配额影响。原生工作区较大时可能无法自动写入恢复副本。</p>
+<p><strong>下载工程 JSON 才是可搬迁备份。</strong>重要修改后另存。界面提示“已请求下载”后，还要确认浏览器已将文件保存到磁盘。撤销／重做最多保留 200 步，属于本次编辑会话，不随工程文件保存。</p>
+</details>
+<details>
+<summary>Q：旧工程能打开吗？为什么有时不能三方合并？</summary>
+<p>当前保存为 <code>schemaVersion=2</code>、包装 <code>formatVersion=3</code>。旧包装 v2 先验证原始修订，再确定性迁移并保留已有 UID 与谱系；裸 core JSON 可导入，但会建立新谱系。文件路径改名保留稳定文件身份，原生全文冲突按整份文件选择，不猜测逐行拼接。</p>
+<p>三方合并需要明确共同基线与同一谱系，滚动保留最近 512 个祖先头。基线过旧、不同来源、未决冲突、路径碰撞未解决或工程校验错误会阻止合并。相同 ID 不证明共同历史。</p>
+<p>原生 MOD 包只嵌入 core 工程，重新导入会建立新谱系；要继续原分支的合并，请打开单独保存的完整包装工程 JSON。</p>
+</details>
+</section>
+
+<section id="errors" aria-labelledby="errors-title">
+<h2 id="errors-title">错误、依赖与效果未生效</h2>
+<details>
+<summary>Q：遇到路径、编码、重复文件或大小限制，应该怎么办？</summary>
+<p>根据报告中的路径、行号与问题类型修正输入。原生文件要求安全相对路径及有效 UTF-8，二进制、损坏编码、路径跳转、保留名、大小写碰撞等会拒绝。不要将图片改名成 TXT 或删除未知块来绕过检查。</p>
+<p>原生源工作区最多 <strong>1024 文件、每份 4 MiB、总计 16 MiB UTF-8</strong>，另有 token、嵌套及对象预算。完整导出包与工程 JSON 的接收门槛较大，用于容纳配套文件和 JSON 转义；这不会扩大实际原生源预算。拆分工程前请保留完整基线及依赖，避免为了过限制而丢失必要内容。</p>
+<p>原生路径与自动生成文件／定义碰撞时，也会拒绝导出。应明确调整哪一份定义或路径，而不是让一份静默覆盖另一份。解析器尚未支持的语法须保留原文件，等待支持或在明确理解语义后修改。</p>
+</details>
+<details>
+<summary>Q：校验通过，为什么启动器看不到 MOD，或者进游戏没有变化？</summary>
+<ol>
+<li>检查用户 <code>mod</code>目录、外置 <code>.mod</code>与内容文件夹是否同级，路径是否多套一层，文件名是否被系统隐藏扩展名弄成 <code>.mod.txt</code>。</li>
+<li>检查启动器当前播放集是否启用该补丁和所需主 MOD，依赖与加载顺序是否匹配。编辑器不会自动配置这些项目。</li>
+<li>确认目标 TAG、树 ID、原路径和定义引用正确；已有 MOD 的树选择权重、同 ID 定义或同路径文件可能影响结果。</li>
+<li>核对目标游戏版本、DLC 与日期／条件分支。编辑一个未生效分支，不代表当前开局会执行它。</li>
+<li>开局历史通常需要新战役检查；旧存档不会因为改了文件就自动重建开局政治、科技或军队。不要为测试覆盖自己的玩家存档。</li>
+</ol>
+<p>还需在独立测试环境查看游戏日志与实际效果。静态检查无法证明所有引用存在、目标版本接受所有语法、玩法平衡或存档兼容。</p>
+</details>
+<details>
+<summary>Q：依赖警告能忽略吗？engineVerified=false 是出错了吗？</summary>
+<p>依赖警告说明某些国家、州／省份、人物、法律／精神、科技、单位、装备、图标、关系修正或阵营模板由目标环境提供。若主 MOD／游戏确实提供，警告不一定是错误；若不存在，原生文件可能无法按预期工作。应逐项核对，不能把警告当作已验证存在的证明。</p>
+<p><code>engineVerified=false</code>是准确的验证边界，不是自动检测失败。编辑器做模型、有限语法／语义、文件和往返检查，没有运行游戏。此标记不会因校验通过、成功下载或自有样例可重导入就变为 true。</p>
+<p>工作区可编辑原生文本，但不是自然语言自动编译器，不保证任意完整 MOD 或全部游戏内容已支持。独立工具不捆绑游戏素材，不自动安装、启动游戏或修改存档／设置。</p>
+</details>
+</section>
+<footer>
+<p><a href="index.html">返回 Focus Forge 编辑器</a> · <a href="#top">回到页首</a></p>
+<p>Focus Forge 0.3.0-alpha · 本页说明本版实际文件结构和使用边界，不提供游戏引擎实测保证。编辑自己的数据前，先保存一份可恢复的工程备份。</p>
+</footer>
+</main>
+</body>
+</html>
