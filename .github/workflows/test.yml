@@ -20,6 +20,9 @@ jobs:
       - name: Syntax checks
         run: |
           node --check native-states.js
+          node --check native-characters.js
+          node --check test-characters.cjs
+          node --check test-characters-browser.cjs
           node --check test-state.cjs
           node --check test-state-browser.cjs
           node --check native-workspace.js
@@ -43,10 +46,11 @@ jobs:
           node test-native-import.cjs
           node test-country.cjs
           node test-state.cjs
+          node test-characters.cjs
       - name: Check release allowlist and archive
         run: |
           node package.cjs
-          node verify-release.cjs dist/focus-forge-0.4.0-alpha.zip --source .
+          node verify-release.cjs dist/focus-forge-0.5.0-alpha.zip --source .
   browser:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -71,4 +75,6 @@ jobs:
           node test-country-browser.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node test-state-browser.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test-characters-browser.cjs
           exit $LASTEXITCODE

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-alpha — character roles and country appointments
+
+- Adds source-span forms for person/instance names, four portrait references, five role kinds, traits, role addition/removal, new characters and five country-history appointment commands. Repeated branches/roles are independent AST selections; unknown conditions stay opaque.
+- Preserves exact Unicode character IDs and finite decimal advisor-cost spellings; shared advisor tokens retain every person/role/instance candidate with warnings. Comma/variable traits stay untouched and block guessed list edits.
+- Keeps core schema 2, wrapper 3 and native-file UIDs. Current character-profile packages and exact historical state/earlier packages have distinct serializers; all files are compared before current draft revalidation.
+- Adds wholly original character examples, a portable actual 0.4 serializer fixture and dedicated module/browser round-trip tests. Current evidence is in [TESTED-0.5.0.md](TESTED-0.5.0.md); static/browser checks do not imply engine verification or publication.
+
 ## 0.4.0-alpha — state and territory source editing
 
 - Adds source-preserving state forms for five root properties, six resources, owner/controller, individual core/claim commands, eleven state-level and four province-level building types. State IDs and province lists remain read-only; dates and conditions are explicit scopes rather than computed effective ownership.

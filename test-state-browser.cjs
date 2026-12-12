@@ -5,7 +5,7 @@ const C = require('./core.js'), N = require('./native-import.js'), P = require('
 const { fixtureMap, sourceA, readZip } = require('./test-state.cjs');
 const ROOT = __dirname, OUT = path.resolve(process.env.FOCUS_FORGE_TEST_OUT || path.join(ROOT, 'test-results'), 'state-browser-' + new Date().toISOString().replace(/[:.]/g, '-'));
 const profile = path.join(OUT, 'owned-browser-profile'), EXE = process.env.FOCUS_FORGE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const functionalFiles = ['index.html', 'app.js', 'core.js', 'project.js', 'native-import.js', 'native-workspace.js', 'native-states.js', 'native-ui.js', 'workflow-ui.js', 'style.css', 'FAQ.html'];
+const functionalFiles = ['index.html', 'app.js', 'core.js', 'project.js', 'native-import.js', 'native-workspace.js', 'native-characters.js', 'native-states.js', 'native-ui.js', 'workflow-ui.js', 'style.css', 'FAQ.html'];
 const sha = data => crypto.createHash('sha256').update(data).digest('hex'), hashes = () => Object.fromEntries(functionalFiles.map(n => [n, sha(fs.readFileSync(path.join(ROOT, n)))]));
 const initialHashes = hashes(), checks = [], errors = [], consoleErrors = [], requests = [], starts = [], progresses = [], artifacts = [], trustedEvents = [];
 let child, browser, page, downloadNumber = 0;

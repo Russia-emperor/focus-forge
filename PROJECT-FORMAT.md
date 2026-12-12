@@ -50,7 +50,7 @@ const plan = F.planMerge(base, localBranch, incomingBranch);
 const merged = F.applyMerge(plan, choices);
 ```
 
-In the browser load [native-states.js](native-states.js), [native-workspace.js](native-workspace.js), [core.js](core.js), and then [project.js](project.js).
+In the browser load [native-states.js](native-states.js), [native-characters.js](native-characters.js), [native-workspace.js](native-workspace.js), [core.js](core.js), and then [project.js](project.js).
 
 - `newDocument(project)` validates the supported core shape, migrates it to schema 2 if needed, and creates a new lineage and stable identities.
 - `importDocument(value)` accepts wrapper v3, legacy wrapper v2, or raw core schema 1/2. Raw core projects always receive a **new** lineage; matching text IDs do not imply shared history.
@@ -84,6 +84,12 @@ Loading, saving or exporting an old document does not rename/delete those source
 State forms edit the existing authoritative `nativeFiles[].content`. Core schema 2, wrapper format 3, file IDs, stable UIDs, paths and whole-file merge rules remain unchanged. State IDs and province lists are read-only in the forms. Saving/reopening does not rebuild native source from a reduced model; unknown source, comments, BOM and untouched line endings remain intact.
 
 New native state packages carry `focus-forge-state-workspace.json`, an exact compiler-profile sidecar rather than a wrapper field. Historical unmarked packages first match the historical serializer byte-for-byte, then undergo current state validation. Newly diagnosed errors remain repairable draft content and block current compile/merge. Native-package import still creates a new lineage; open the saved wrapper document to continue original branches. See [STATE-FORMAT](STATE-FORMAT.md) and [0.4 evidence](TESTED-0.4.0.md).
+
+## 0.5 character compatibility
+
+Character forms keep core schema 2, wrapper 3, native file IDs/UIDs, paths and whole-file merges. Character IDs keep their exact Unicode spelling; loading never normalizes composed/decomposed names or rewrites references. Person roots, repeated instances and roles are selected by explicit AST indices. Shared advisor tokens retain all candidates; conditions are not evaluated.
+
+Current character packages add `focus-forge-character-workspace.json`. Package verification chooses current, state-only 0.4, or earlier serialization by exact sidecars, checks every expected byte and refuses missing/extra/changed files, then revalidates historical source using current rules. New semantic errors stay intact in repairable JSON drafts and block current compilation/merge. Sidecars do not change wrapper identities. See [CHARACTER-FORMAT](CHARACTER-FORMAT.md) and [0.5 evidence](TESTED-0.5.0.md).
 
 ## Merge rules
 

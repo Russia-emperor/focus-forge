@@ -141,8 +141,8 @@
     project.trees[0].nodes.push(inserted);
     return inserted;
   }
-  function validateProject(project) { return validateWithProfile(project, false); }
-  function validateWithProfile(project, legacyStateVerification) {
+  function validateProject(project) { return validateWithProfile(project, false, false); }
+  function validateWithProfile(project, legacyStateVerification, legacyCharacterVerification) {
     const errors = [], warnings = [];
     const issue = (path, code, message) => { if (errors.length < 300) errors.push({ path, code, message }); };
     const warn = (path, code, message) => warnings.push({ path, code, message });
@@ -191,9 +191,9 @@
     if (current) {
       if (!Workspace) issue('$.nativeFiles', 'native_shape', 'Native workspace module is required.');
       else if (list(project.nativeFiles, '$.nativeFiles', Workspace.limits.files)) {
-        const native = Workspace.inspectFiles(project.nativeFiles, { legacyStateVerification });
+        const native = Workspace.inspectFiles(project.nativeFiles, { legacyStateVerification, legacyCharacterVerification });
         for (const e of native.errors) issue(e.path, e.code, 'Line ' + e.line + ': ' + e.message);
-        warnings.push(...native.warnings, ...(native.stateWarnings || []));
+        warnings.push(...native.warnings, ...(native.stateWarnings || []), ...(native.characterWarnings || []));
       }
     }
     id(project.id, '$.id'); text(project.name, '$.name', 160, true); text(project.notes, '$.notes', 20000);
@@ -462,12 +462,13 @@
       default: throw new Error('Internal compiler error: unvalidated condition.');
     }
   }
-  function compileProject(project) { return compileWithProfile(project, false); }
+  function compileProject(project) { return compileWithProfile(project, false, false); }
   // Only the exact embedded-package verifier uses this historical serializer.
   // Current editing, validation and every UI export always use the current profile.
-  function legacyPackageForVerification(project) { return compileWithProfile(project, true); }
-  function compileWithProfile(project, legacyStateVerification) {
-    const checked = validateWithProfile(project, legacyStateVerification);
+  function legacyPackageForVerification(project) { return compileWithProfile(project, true, true); }
+  function statePackageForVerification(project) { return compileWithProfile(project, false, true); }
+  function compileWithProfile(project, legacyStateVerification, legacyCharacterVerification) {
+    const checked = validateWithProfile(project, legacyStateVerification, legacyCharacterVerification);
     if (!checked.ok) throw invalid(checked.errors);
     const tree = project.trees[0];
     if (!tree.nodes.length && !(project.schemaVersion === 2 && project.nativeFiles.length)) throw invalid([{ path: '$.trees[0].nodes', code: 'empty_tree', message: 'Add at least one focus before exporting a playable patch. Empty projects can still be saved as JSON.' }]);
@@ -477,6 +478,7 @@
     warning('$.tag', 'existing_country', 'This patch replaces the selected existing country focus tree; it does not create a country, map or scenario. Use a new campaign and load after competing tree mods.');
     const folder = 'focus_forge_' + project.id;
     const stateProfile = !legacyStateVerification && project.schemaVersion === 2 && project.nativeFiles.some(f => /^history\/states\/[^/]+\.txt$/i.test(f.path));
+    const characterProfile = !legacyCharacterVerification && project.schemaVersion === 2 && project.nativeFiles.some(f => /^(?:common\/characters\/[^/]+\.txt|history\/countries\/[A-Z][A-Z0-9]{2}(?:\b|[ _-])[^/]*\.txt)$/i.test(f.path));
     const templateName = t => singleLine(t.name) + ' [FF:' + project.id + ':' + t.id + ']';
     const templateEffect = t => 'ff_' + project.id + '_' + t.id + '_ensure_template';
     const templateFlag = t => 'ff_' + project.id + '_' + t.id + '_template_defined';
@@ -579,6 +581,7 @@
       if (project.nativeFiles.length) warning('$.nativeFiles', 'native_workspace', 'Imported native UTF-8 files are emitted at their original paths without removing unknown content. Country history and OOB files must be complete target-environment baselines. Only text/finite static checks; no claim of complete MOD or game verification.');
     }
     if (stateProfile) add('focus-forge-state-workspace.json', JSON.stringify({ format: 'focus-forge-state-workspace', formatVersion: 1, validationProfile: 'state-territory-v1', engineVerified: false, files: project.nativeFiles.filter(f => /^history\/states\/[^/]+\.txt$/i.test(f.path)).map(f => ({ id: f.id, path: f.path })) }, null, 2) + '\n');
+    if (characterProfile) add('focus-forge-character-workspace.json', JSON.stringify({ format: 'focus-forge-character-workspace', formatVersion: 1, validationProfile: 'character-role-v1', engineVerified: false, files: project.nativeFiles.filter(f => /^(?:common\/characters\/[^/]+\.txt|history\/countries\/[A-Z][A-Z0-9]{2}(?:\b|[ _-])[^/]*\.txt)$/i.test(f.path)).map(f => ({ id: f.id, path: f.path })) }, null, 2) + '\n');
     add('focus-forge-project.json', JSON.stringify(project, null, 2) + '\n');
     const dependencies = {
       schemaVersion: project.schemaVersion, engineVerified: false, countryTag: project.tag, focusTree: tree.id,
@@ -589,9 +592,10 @@
     };
     if (project.schemaVersion === 2) {
       dependencies.nativeFiles = project.nativeFiles.map(f => ({ id: f.id, path: f.path }));
-      const native = Workspace.inspectFiles(project.nativeFiles, { legacyStateVerification });
+      const native = Workspace.inspectFiles(project.nativeFiles, { legacyStateVerification, legacyCharacterVerification });
       dependencies.countryHistory = native.countries;
       if (stateProfile) { dependencies.stateValidationProfile = 'state-territory-v1'; dependencies.stateHistory = native.states; }
+      if (characterProfile) { dependencies.characterValidationProfile = 'character-role-v1'; dependencies.characters = native.characters; dependencies.characterReferences = native.characterReferences; }
     }
     add('focus-forge-dependencies.json', JSON.stringify(dependencies, null, 2) + '\n');
     files['README-focus-forge.txt'] = [
@@ -615,6 +619,7 @@
       '- Notes are preserved in focus-forge-project.json and deliberately never executed or interpreted as scripts.',
       '- Static checks only. engineVerified=false. Test in a separate new campaign and inspect the game error log yourself.',
       ...(stateProfile ? ['- State/territory files under history/states retain their exact paths and complete source. State IDs and provinces remain unchanged by the forms; this does not create or edit map topology.', '- State owner/controller, core/claim and buildings are source-scope statements, not computed final ownership. Date/conditional branches and target definitions must be reviewed.', '- focus-forge-state-workspace.json selects the versioned state validation profile for exact reimport; do not edit or remove this generated sidecar.'] : []),
+      ...(characterProfile ? ['- Character definitions and country appointment statements retain complete source and original paths. Character IDs and advisor idea_token are distinct identities; portraits, traits, ideologies and conditions depend on the target environment.', '- Repeated instance branches and roles are edited separately; no active branch or effective appointment is inferred. Multiple leader ideologies need an explicit country-scope promotion choice.', '- focus-forge-character-workspace.json selects the character-role-v1 validation profile for exact reimport; do not edit or remove this generated sidecar.'] : []),
       '', 'Warnings:', ...warnings.map(w => '- ' + w.path + ' [' + w.code + '] ' + w.message), ''
     ].join('\n');
     return { files, warnings, engineVerified: false };
@@ -701,5 +706,5 @@
     if (hard.length) throw invalid(hard);
     const result = copy(value); if (result.schemaVersion === 1) { result.schemaVersion = 2; result.nativeFiles = []; } return result;
   }
-  return Object.freeze({ schemaVersion: SCHEMA_VERSION, migrateProject, createProject, addFocus, validateProject, compileProject, legacyPackageForVerification, zipStore, catalogs, effects, conditions, modifiers, units, resources, icons });
+  return Object.freeze({ schemaVersion: SCHEMA_VERSION, migrateProject, createProject, addFocus, validateProject, compileProject, legacyPackageForVerification, statePackageForVerification, zipStore, catalogs, effects, conditions, modifiers, units, resources, icons });
 });

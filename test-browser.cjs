@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:chil
 const OUT=path.resolve(process.env.FOCUS_FORGE_TEST_OUT||path.join(__dirname,'test-results'),'browser-'+new Date().toISOString().replace(/[:.]/g,'-'));
 fs.mkdirSync(OUT,{recursive:true});const downloads=path.join(OUT,'downloads');fs.mkdirSync(downloads);
 const profile=path.join(OUT,'owned-browser-profile'),EXE=process.env.FOCUS_FORGE_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const functionalFiles=['index.html','app.js','core.js','project.js','native-import.js','workflow-ui.js','native-states.js','native-workspace.js','native-ui.js','style.css','FAQ.html'];
+const functionalFiles=['index.html','app.js','core.js','project.js','native-import.js','workflow-ui.js','native-characters.js', 'native-states.js','native-workspace.js','native-ui.js','style.css','FAQ.html'];
 const sourceHashes=()=>Object.fromEntries(functionalFiles.map(n=>[n,crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,n))).digest('hex')]));
 const initialHashes=sourceHashes();
 const checks=[],errors=[],requests=[];let child,browser,page,helpPage;const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -61,7 +61,7 @@ async function main(){
   await page.call('Input.dispatchMouseEvent',{type:'mousePressed',x:helpLink.x,y:helpLink.y,button:'left',clickCount:1});await page.call('Input.dispatchMouseEvent',{type:'mouseReleased',x:helpLink.x,y:helpLink.y,button:'left',clickCount:1});
   const helpTarget=await waitFor(async()=>{const all=(await browser.call('Target.getTargets')).targetInfos;return all.find(t=>!beforeIds.has(t.targetId)&&t.type==='page'&&t.url===helpURL);},'bundled FAQ new-tab target');
   const openedTargets=(await browser.call('Target.getTargets')).targetInfos.filter(t=>!beforeIds.has(t.targetId)&&t.type==='page');
-  check('help_trusted_click_opens_bundled_new_tab',await evaluate('window.__helpTrustedClick===true')&&helpLink.href===helpURL&&helpLink.target==='_blank'&&['noopener','noreferrer'].every(v=>helpLink.rel.split(/\s+/).includes(v))&&openedTargets.length===1&&helpTarget.targetId!==info.id,{link:helpLink,target:helpTarget.url,newPageCount:openedTargets.length});
+  check('help_trusted_click_opens_bundled_new_tab',await evaluate('window.__helpTrustedClick===true')&&helpLink.href===helpURL&&helpLink.target==='_blank'&&['noopener','noreferrer'].every(v=>helpLink.rel.split(/\s+/).includes(v))&&openedTargets.length===1&&helpTarget.targetId!==info.id,{link:helpLink,target:helpTarget.url,newPageCount:openedTargets.length,targetsBefore,openedTargets});
   await evaluate('delete window.__helpTrustedClick');
   const helpInfo=(await(await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(t=>t.id===helpTarget.targetId);if(!helpInfo)throw Error('FAQ target vanished before inspection');
   helpPage=new CDP(helpInfo.webSocketDebuggerUrl);await helpPage.ready;const helpRequests=[];let helpLoads=0;

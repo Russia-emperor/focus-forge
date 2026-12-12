@@ -1,0 +1,95 @@
+{
+  "format": "focus-forge-document",
+  "formatVersion": 3,
+  "lineage": {
+    "id": "ff_lineage_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_n",
+    "root": "ff_root_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_o"
+  },
+  "revision": "ff_rev_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_w_de6d65ed37e40e4fdc348aaff197711a13731fd1fed68003582641fd2977718d",
+  "ancestors": [],
+  "identities": {
+    "trees": [
+      {
+        "uid": "ff_tree_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_p",
+        "id": "native_workspace_tree"
+      }
+    ],
+    "focuses": [],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_q",
+        "id": "native_file_1"
+      },
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_r",
+        "id": "native_file_2"
+      },
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_s",
+        "id": "native_file_3"
+      },
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_t",
+        "id": "native_file_4"
+      },
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_u",
+        "id": "native_file_5"
+      },
+      {
+        "uid": "ff_nativeFile_ae97e22963337aac2c7cff385761c8cd_mxkw7nwd_v",
+        "id": "native_file_6"
+      }
+    ]
+  },
+  "project": {
+    "schemaVersion": 2,
+    "id": "character_sample",
+    "name": "Authored character workspace",
+    "tag": "AAA",
+    "notes": "",
+    "trees": [
+      {
+        "id": "native_workspace_tree",
+        "name": "Authored character workspace",
+        "nodes": []
+      }
+    ],
+    "ideas": [],
+    "templates": [],
+    "nativeFiles": [
+      {
+        "id": "native_file_1",
+        "path": "common/characters/ff_AAA.txt",
+        "content": "﻿# Authored characters: retain BOM, CRLF, comments and unknown branches\r\ncharacters = {\r\n AAA_alex = {\r\n  name = \"Alex Example\" # root name\r\n  portraits = { civilian = { large = \"GFX_FF_ALEX\" small = \"GFX_FF_ALEX_SMALL\" ff_portrait = keep } army = { large = \"GFX_FF_ALEX_ARMY\" } ff_custom = { x = yes } }\r\n  country_leader = { ideology = neutrality expire = \"1965.1.1.1\" traits = { ff_civic # trait comment\r\n } ff_role_probe = root }\r\n  advisor = { slot = political_advisor idea_token = AAA_alex_advisor cost = 150 can_be_fired = yes traits = { ff_economist } allowed = { original_tag = AAA } visible = { always = yes } on_add = { ff_unreviewed = yes } }\r\n  corps_commander = { skill = 3 attack_skill = 2 defense_skill = 3 planning_skill = 4 logistics_skill = 5 traits = { ff_general } ff_army_probe = keep }\r\n  field_marshal = { skill = 4 attack_skill = 3 defense_skill = 4 planning_skill = 5 logistics_skill = 6 traits = { ff_marshal } }\r\n  instance = { allowed = { has_dlc = \"Authored A\" } name = AAA_ALEX_A country_leader = { ideology = democratic expire = 1970.1.1 traits = { ff_civic } } ff_instance_probe = first }\r\n  instance = { allowed = { has_dlc = \"Authored B\" } name = AAA_ALEX_B advisor = { slot = theorist idea_token = AAA_alex_theorist cost = 100 traits = {} } ff_instance_probe = second }\r\n  ff_unknown = { country_leader = { ideology = 123 } advisor = { cost = -99 } text = \"中文 😀\" }\r\n }\r\n AAA_briar = { name = AAA_BRIAR navy_leader = { skill = 2 attack_skill = 3 defense_skill = 4 maneuvering_skill = 5 coordination_skill = 6 traits = { ff_naval } legacy_id = 900001 visible = { always = yes } } }\r\n}\r\nff_root_probe = { retain = yes }\r\n"
+      },
+      {
+        "id": "native_file_2",
+        "path": "common/characters/ff_BBB.txt",
+        "content": "# Authored second country characters\ncharacters={ BBB_bell={name=\"Bell Example\" advisor={slot=political_advisor idea_token=BBB_bell_role cost=75 traits={ff_civic}} country_leader={ideology=democratic traits={}} } }\n"
+      },
+      {
+        "id": "native_file_3",
+        "path": "history/countries/AAA - Character Example.txt",
+        "content": "﻿# Authored country appointments; preserve exact CRLF\r\ncapital = 900001\r\nrecruit_character = AAA_alex\r\nactivate_advisor = AAA_alex_advisor\r\npromote_character = { character = AAA_alex ideology = neutrality ff_promotion = keep }\r\n1939.1.1 = { retire_character = AAA_briar ff_date_probe = first }\r\n1939.1.1 = { recruit_character = AAA_briar ff_date_probe = second }\r\nIF = { limit = { recruit_character = not_an_executed_reference has_dlc = \"Authored A\" } activate_advisor = AAA_alex_theorist }\r\nBBB = { recruit_character = BBB_bell }\r\nff_future = { recruit_character = { opaque = yes } promote_character = invalid }\r\n"
+      },
+      {
+        "id": "native_file_4",
+        "path": "history/countries/BBB - Character Neighbor.txt",
+        "content": "capital=900002 recruit_character=BBB_bell activate_advisor=BBB_bell_role promote_character=BBB_bell\n"
+      },
+      {
+        "id": "native_file_5",
+        "path": "localisation/english/ff_characters_l_english.yml",
+        "content": "﻿l_english:\n AAA_ALEX_A:0 \"Alex A\"\n AAA_ALEX_B:0 \"Alex B\"\n AAA_BRIAR:0 \"Briar\"\n"
+      },
+      {
+        "id": "native_file_6",
+        "path": "localisation/simp_chinese/ff_characters_l_simp_chinese.yml",
+        "content": "﻿l_simp_chinese:\n AAA_ALEX_A:0 \"亚历克斯甲\"\n AAA_ALEX_B:0 \"亚历克斯乙\"\n AAA_BRIAR:0 \"布莱尔\"\n"
+      }
+    ]
+  }
+}

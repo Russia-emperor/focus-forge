@@ -163,3 +163,15 @@ node test-core.cjs
 模型范围（人口 0–2147483647、资源 0–1000000、建筑因子与建筑等级至 1000）是本工具有限输入约束，不当作游戏全部硬上限。目录参考上限只给出警告；海岸、省份地图、槽位、科技、类别与 DLC 是显式外部依赖。州 ID 与 province 列表不经便利表单修改。
 
 0.4 原创验收夹具只有虚构 AAA/BBB、两州和四省份及本地化，带未知字段保留探针，不含安装目录／Terra Dawn 原文。完整脚本逐字输出、旧包逐字兼容、新 profile、负例及两次实际 ZIP 往返见 [本版证据](TESTED-0.4.0.md) 与 [州格式](STATE-FORMAT.md)。游戏未运行，`engineVerified=false`。
+
+
+## 0.5 人物／角色／任用证据
+
+仅记录只读安装文档的位置与符号，不复制游戏或私有 MOD 原文到公开样例。
+
+- 本机 `documentation/effects_documentation.md:716–738` 的 `add_advisor_role` 以及 `:986–1005` 的 `add_country_leader_role` 显示人物可具有不同角色；专用表单编辑定义，不执行这些命令。
+- 同文档 `:5697–5706` 的 `recruit_character`、`:6437–6446` 的 `retire_character` 使用人物 ID；`:640–650` 的 `activate_advisor` 与 `:3440–3449` 的 `deactivate_advisor` 使用顾问 idea_token。
+- 同文档 `:5150–5171` 的 `promote_character` 在 COUNTRY 作用域接受人物标量或含 character/ideology 的块。工具只处理明确国家根／日期／IF／TAG 执行作用域；CHARACTER 动态语义仍由 AST／全文保留。
+- 本机 `common/characters/SWI.txt:1–220` 显示重复 instance、条件、名称／头像和兼任角色；`common/characters/AFG.txt:653–692` 显示海军 skill/maneuvering/coordination 字段。日期 expire 允许年月日或带小时。
+
+Unicode ID、费用十进制及共享候选检查是有限文本兼容规则，不构成运行时命令或条件互斥证明。原创 AAA／BBB 六文件夹具不含上述原文／图像；未包含特质、槽位、意识形态、本地化、画像和动态角色由目标环境提供。所有结果保持 `engineVerified=false`，没有启动游戏。

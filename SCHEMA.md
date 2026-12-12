@@ -1,6 +1,6 @@
-# Focus Forge schema 2 / 核心接口 · 0.4.0-alpha
+# Focus Forge schema 2 / 核心接口 · 0.5.0-alpha
 
-这是零依赖纯 JavaScript 的有限结构化国策模型与原生文本工作区。浏览器使用 `globalThis.FocusForge`，Node 使用 `require('./core.js')`，两者为同一实现；浏览器须先加载 [native-states.js](native-states.js)、[native-workspace.js](native-workspace.js)，再加载 [core.js](core.js)。核心不读写磁盘、网络、游戏安装或存档；调用方负责 JSON 保存与下载。所有导出保持 `engineVerified: false`。结构化区仍是一国一树，原生文件可覆盖多个国家；这不代表已实现所有游戏字段的语义编辑或任意完整 MOD 导入。
+这是零依赖纯 JavaScript 的有限结构化国策模型与原生文本工作区。浏览器使用 `globalThis.FocusForge`，Node 使用 `require('./core.js')`，两者为同一实现；浏览器须先加载 [native-states.js](native-states.js)、[native-characters.js](native-characters.js)、[native-workspace.js](native-workspace.js)，再加载 [core.js](core.js)。核心不读写磁盘、网络、游戏安装或存档；调用方负责 JSON 保存与下载。所有导出保持 `engineVerified: false`。结构化区仍是一国一树，原生文件可覆盖多个国家；这不代表已实现所有游戏字段的语义编辑或任意完整 MOD 导入。
 
 ## API
 
@@ -83,7 +83,7 @@ zipStore(files)                       // -> Uint8Array；UTF-8、CRC32、STORE �
 
 0.3.1 不改变 schema 2／wrapper 3。旧原文的 `research_slots/stability/war_support/political_power` 原样保留并列 `native_opaque` 警告，不自动映射成已确认设值效果；它们也不会因为保存、导出或打开旧工程而改名／删除。作者须核对正确作用域后明确用 AST／全文修复；原生文件 ID、UID、路径与整份 `content` 合并单位保持不变，明确编辑产生普通新修订。
 
-专用 UI 编辑政治、外交、初始陆军、初始科技、州与领土；其它已接收内容可用 AST／全文。数值表单将科学计数输入转换为普通十进制原生数值。编制改名同步所选作用域的部署引用，嵌套同名定义存在歧义时拒绝改名。日期／DLC 条件必须由用户选择正确作用域，工具不会评价开局分支。
+专用 UI 编辑政治、外交、初始陆军、初始科技、州与领土及有限人物角色／任用；其它已接收内容可用 AST／全文。数值表单将科学计数输入转换为普通十进制原生数值。编制改名同步所选作用域的部署引用，嵌套同名定义存在歧义时拒绝改名。日期／DLC 条件必须由用户选择正确作用域，工具不会评价开局分支。
 
 `native_shape`／`native_path` 是不可保存的结构错误；有限 `native_syntax`／`native_semantic` 错误可作为文档草稿保存修复，但会阻止编译和三方合并。全文输入尚未提交时先保留当前版本，语法未通过不自动应用。
 
@@ -94,6 +94,14 @@ zipStore(files)                       // -> Uint8Array；UTF-8、CRC32、STORE �
 当前 `validateProject` 和 `compileProject` 包含州错误与依赖警告。含州文件的新包生成 `focus-forge-state-workspace.json`，profile 为 `state-territory-v1`，依赖 JSON 增加 `stateValidationProfile/stateHistory`。完整包回导逐字核对全部配套文件和旁文件。
 
 `legacyPackageForVerification(project)` 仅为未标记历史内嵌包提供旧序列化识别；普通 UI 导出始终使用当前配置。历史包先精确比对，再按当前州规则复检；新发现的语义问题保留为草稿并阻止当前编译与合并。旧 schema 1 和非州包的序列化兼容性另有回归，历史测试记录不替代当前验证。
+
+## 人物、角色与任用原文配置（0.5）
+
+人物定义位于 `common/characters/*.txt`，任用命令位于明确国家历史根／日期／IF／TAG 作用域。原生全文、文件 ID／UID、core schema 2／wrapper 3 不变；同一人物根与每个重复 instance、同类角色均按完整 AST 索引独立编辑。五角色、四头像引用、逐项 traits、新增人物及五任用命令见 [CHARACTER-FORMAT.md](CHARACTER-FORMAT.md)。
+
+人物标识符保留精确 Unicode 拼写，字母起始、后续字母／组合标记／数字／`_.-`，最多 128 码点；文件和结构化模型 ID 仍遵守各自旧规则。顾问成本接受 0–1000000 有限十进制并保留字符串拼写；技能为 0–100 整数。共享顾问 token 保留所有人物／角色／分支候选并警告，不推断条件互斥；逗号／变量特质保留 opaque，逐项表单阻止猜测。
+
+当前人物包带 `focus-forge-character-workspace.json`，profile `character-role-v1`，依赖清单包含 `characters/characterReferences`。完整包有此标记使用当前序列化；仅州标记使用 `statePackageForVerification(project)`；都无标记使用 `legacyPackageForVerification(project)`。历史 API 只用于精确核对旧包，普通导出始终当前规则。所有模式严格比较每份文件字节与完整路径集；旧包验真后当前新增语义错误作为完整草稿保留，修复前阻止导出／合并。
 
 ## 前置、互斥与可达性
 
@@ -226,4 +234,4 @@ schema 2 的 `nativeFiles` 另按原路径写入同一目录，例如 `history/c
 node test-core.cjs
 ```
 
-模块覆盖应包含 CommonJS/浏览器 global、精确 schema 和边界、引用闭合、DAG/OR/互斥、名称转义、原生 AST 结构、编制定义/使用顺序、国家/州作用域、BOM、本地化、完整 ZIP 头/CRC 及逐字节回读。新增工作区须另运行国家、迁移及隔离浏览器往返测试；命令见 [README](README.md)，当前结果见 [0.3.1 测试证据](TESTED-0.3.1.md)，旧记录见 [0.3.0证据](TESTED-0.3.0.md)及[更早结果](TESTED.md)，不能替代 setter 修复的重新验证。这些都不能代替游戏引擎、存档或玩法实测。
+模块覆盖应包含 CommonJS/浏览器 global、精确 schema 和边界、引用闭合、DAG/OR/互斥、名称转义、原生 AST 结构、编制定义/使用顺序、国家/州作用域、BOM、本地化、完整 ZIP 头/CRC 及逐字节回读。新增工作区须另运行国家、迁移及隔离浏览器往返测试；命令见 [README](README.md)，当前结果见 [0.5 测试证据](TESTED-0.5.0.md)，旧记录见 [0.4 证据](TESTED-0.4.0.md)、[0.3.1 证据](TESTED-0.3.1.md)、 [0.3.0证据](TESTED-0.3.0.md)及[更早结果](TESTED.md)，不能替代 setter 修复的重新验证。这些都不能代替游戏引擎、存档或玩法实测。

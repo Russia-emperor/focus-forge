@@ -1,10 +1,10 @@
 /* Focus Forge native workspace UI. DOM text only; edits preserve unselected source spans. */
 (function () {
   'use strict';
-  const A = window.FocusForgeApp, W = window.FocusForgeWorkspace, N = window.FocusForgeNative, S = window.FocusForgeStates;
+  const A = window.FocusForgeApp, W = window.FocusForgeWorkspace, N = window.FocusForgeNative, S = window.FocusForgeStates, X = window.FocusForgeCharacters;
   const $ = id => document.getElementById(id), dialog = $('workspaceDialog'), root = $('workspaceRoot'), opener = $('openNativeWorkspace');
   if (!A || !W || !N || !dialog || !root || !opener) return;
-  const state = { id: null, tab: 'politics', scope: [], stateHistory: [], province: '', template: 0, rawDirty: false, rawBase: '', rawExact: '', pending: null, epoch: 0 };
+  const state = { id: null, tab: 'politics', scope: [], stateHistory: [], province: '', template: 0, character: null, characterAt: [], characterBranch: [], characterRole: [], characterHistory: [], rawDirty: false, rawBase: '', rawExact: '', pending: null, epoch: 0 };
   const ID = /^[A-Za-z][A-Za-z0-9_]{0,127}$/, TAG = /^[A-Z][A-Z0-9]{2}$/;
   const e = (tag, text, attrs = {}) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = String(text); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') el.className = v; else if (k in el) el[k] = v; else el.setAttribute(k, v); } return el; };
   const button = (label, id, fn, cls) => { const b = e('button', label, { type: 'button', id, class: cls || '' }); b.onclick = () => protect(fn); return b; };
@@ -38,7 +38,7 @@
   function scopeRows(source, indices = [], rows = null, out = []) { rows = rows || W.parseScript(source); for (const [index, n] of rows.entries()) if (n.children) { const at = indices.concat(index); out.push({ value: at.join('.'), label: '  '.repeat(indices.length) + n.key + ' · 行 ' + n.line }); if (at.length < 6) scopeRows(source, at, n.children, out); } return out; }
   function build() {
     const style = e('style', '#workspaceDialog{max-width:98vw;max-height:96vh;padding:0;border:0;background:transparent}#workspaceRoot{width:min(1220px,97vw);max-height:94vh}#workspaceRoot input,#workspaceRoot select,#workspaceRoot textarea{max-width:100%;width:100%}.nw-row{display:flex;flex-wrap:wrap;gap:9px;align-items:end}.nw-row>label{flex:1;min-width:130px}.nw-row>button{flex:0 0 auto}.nw-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:14px}.nw-files{max-height:66vh;overflow:auto}.nw-files button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:5px 0}.nw-files button.selected{border-color:#d8bc6b;background:#304459}.nw-main{min-width:0}.nw-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.nw-tabs button.active{border-color:#d8bc6b}.nw-panels fieldset{margin:12px 0}.nw-panels textarea{font:12px/1.5 Consolas,monospace;min-height:80px}.nw-ast{width:100%;height:240px;font:12px Consolas,monospace}.nw-table{width:100%;border-collapse:collapse}.nw-table td,.nw-table th{padding:5px;border-bottom:1px solid #4a596c;text-align:left}.nw-table input{min-width:70px}.nw-table button{white-space:nowrap}.nw-status{padding:9px;background:#20313c;white-space:pre-wrap;overflow-wrap:anywhere}.nw-import-report{max-height:180px;overflow:auto;white-space:pre-wrap}#nwRaw{min-height:340px}#nwRawPending{color:#e9cf8a}@media(max-width:850px){.nw-layout{grid-template-columns:1fr}.nw-files{max-height:160px}}');
-    root.append(style, row(e('h2', '国家与原生工作区'), button('关闭工作区', 'nwClose', () => { if (commitPending()) dialog.close(); })), hint('原生文件按原路径保存和导出。政治、外交、初始陆军、科技与州领土表单直接修改原生脚本；其它字段可用 AST／全文编辑。未选中的字段和注释保留。仅静态检查，engineVerified=false。'));
+    root.append(style, row(e('h2', '国家与原生工作区'), button('关闭工作区', 'nwClose', () => { if (commitPending()) dialog.close(); })), hint('原生文件按原路径保存和导出。政治、外交、初始陆军、科技、州领土与人物角色表单直接修改原生脚本；其它字段可用 AST／全文编辑。未选中的字段和注释保留。仅静态检查，engineVerified=false。'));
     const picker = input('nwDirectory', '', 'file'); picker.multiple = true; picker.setAttribute('webkitdirectory', ''); picker.onchange = previewDirectory;
     root.append(group('加入已解压原生目录', label('选择原生内容根目录（如包含 common、history 的文件夹）', picker), hint('现有工程内容保留；重复路径拒绝。原版或 MOD 历史应导入完整原文件，避免用残缺 history 覆盖开局配置。直接 ZIP 与二进制素材不支持。'), e('pre', '', { id: 'nwImportReport', class: 'nw-import-report' }), button('加入预览文件', 'nwImportApply', applyDirectory)));
     $('nwImportApply').disabled = true;
@@ -47,14 +47,14 @@
     const scope = select('nwScope', [{ value: '', label: '文件根作用域' }], ''); scope.onchange = () => { if (!commitPending()) return; state.scope = scope.value ? scope.value.split('.').map(Number) : []; renderPanel(); };
     main.append(label('结构化编辑目标作用域（开局通常为根；日期块仅影响该历史日期）', scope), e('div', '', { id: 'nwTabs', class: 'nw-tabs' }), e('div', '', { id: 'nwPanel', class: 'nw-panels' }));
     const tabs = main.querySelector('#nwTabs');
-    for (const [key, title] of [['politics', '国家政治'], ['diplomacy', '外交关系'], ['technology', '初始科技'], ['army', '初始军队'], ['states', '州与领土'], ['ast', 'AST 字段'], ['source', '原生全文']]) tabs.append(button(title, 'nwTab_' + key, () => { if (!commitPending()) return; state.tab = key; renderPanel(); }));
+    for (const [key, title] of [['politics', '国家政治'], ['diplomacy', '外交关系'], ['technology', '初始科技'], ['army', '初始军队'], ['states', '州与领土'], ['characters', '人物与任用'], ['ast', 'AST 字段'], ['source', '原生全文']]) tabs.append(button(title, 'nwTab_' + key, () => { if (!commitPending()) return; state.tab = key; renderPanel(); }));
     const layout = e('div', '', { class: 'nw-layout' }); layout.append(side, main); root.append(layout, row(button('校验原生工作区', 'nwCheck', showDiagnostics), button('保存工程 JSON', 'nwSave', () => { if (commitPending()) $('saveProject').click(); }), button('导出 MOD ZIP', 'nwExport', () => { if (commitPending()) $('exportProject').click(); })), e('p', '', { id: 'nwStatus', class: 'nw-status', role: 'status' }));
     $('nwFilter').oninput = renderFiles;
   }
-  function renderFiles() { const all = files(), query = $('nwFilter').value.trim().toLowerCase(), target = $('nwFiles'); target.replaceChildren(); for (const f of all.filter(f => !query || f.path.toLowerCase().includes(query))) { const b = button(f.path, '', () => { if (!commitPending()) return; state.id = f.id; state.scope = []; state.stateHistory = []; state.province = ''; state.template = 0; if (S?.isStatePath(f.path)) state.tab = 'states'; refresh(); }, state.id === f.id ? 'selected' : ''); b.dataset.fileId = f.id; b.title = f.path; target.append(b); } if (!all.length) target.append(hint('尚未加入原生文件。选择目录或新建文件。')); }
+  function renderFiles() { const all = files(), query = $('nwFilter').value.trim().toLowerCase(), target = $('nwFiles'); target.replaceChildren(); for (const f of all.filter(f => !query || f.path.toLowerCase().includes(query))) { const b = button(f.path, '', () => { if (!commitPending()) return; state.id = f.id; state.scope = []; state.stateHistory = []; state.province = ''; state.template = 0; state.character = null; state.characterAt = []; state.characterBranch = []; state.characterRole = []; state.characterHistory = []; if (S?.isStatePath(f.path)) state.tab = 'states'; else if (X?.isCharacterPath(f.path)) state.tab = 'characters'; refresh(); }, state.id === f.id ? 'selected' : ''); b.dataset.fileId = f.id; b.title = f.path; target.append(b); } if (!all.length) target.append(hint('尚未加入原生文件。选择目录或新建文件。')); }
   function refresh() {
     if (!root.childElementCount) return;
-    const all = files(); if (!all.some(f => f.id === state.id)) { state.id = all[0]?.id || null; state.scope = []; state.stateHistory = []; state.province = ''; state.rawDirty = false; if (S?.isStatePath(all[0]?.path || '')) state.tab = 'states'; }
+    const all = files(); if (!all.some(f => f.id === state.id)) { state.id = all[0]?.id || null; state.scope = []; state.stateHistory = []; state.province = ''; state.rawDirty = false; state.character = null; state.characterAt = []; state.characterBranch = []; state.characterRole = []; state.characterHistory = []; if (S?.isStatePath(all[0]?.path || '')) state.tab = 'states'; else if (X?.isCharacterPath(all[0]?.path || '')) state.tab = 'characters'; }
     renderFiles(); const f = current(); $('nwFileTitle').textContent = f?.path || '请选择原生文件'; $('nwPath').value = f?.path || '';
     for (const id of ['nwRenameFile', 'nwDeleteFile']) $(id).disabled = !f;
     let scopes = [{ value: '', label: '文件根作用域' }];
@@ -68,8 +68,78 @@
     const f = current(); if (!f) { target.append(hint('选择原生文件后可编辑。')); return; }
     if (state.tab === 'source') { renderSource(target, f); return; }
     if (!isScript(f.path)) { target.append(hint('此文本格式使用“原生全文”编辑；编码、路径和字节在工程与导出中保留。')); return; }
-    try { const ast = parse(f); const scope = state.scope.length ? W.getNode(f.content, state.scope).children : ast; if (!scope) throw Error('选择的作用域不是代码块。'); ({ politics: renderPolitics, diplomacy: renderDiplomacy, technology: renderTechnology, army: renderArmy, states: renderStates, ast: renderAst })[state.tab](target, f, scope); }
+    try { const ast = parse(f); const scope = state.scope.length ? W.getNode(f.content, state.scope).children : ast; if (!scope) throw Error('选择的作用域不是代码块。'); ({ politics: renderPolitics, diplomacy: renderDiplomacy, technology: renderTechnology, army: renderArmy, states: renderStates, characters: renderCharacters, ast: renderAst })[state.tab](target, f, scope); }
     catch (error) { target.append(e('p', error.message, { class: 'error' }), hint('可切换“原生全文”修复语法；原文未被删除。')); }
+  }
+  function renderCharacters(target, f) {
+    if (!X) { target.append(hint('人物适配器未加载，请重新解压完整程序。')); return; }
+    if (X.isCountryPath(f.path)) { renderAppointments(target, f); return; }
+    if (!X.isCharacterPath(f.path)) { target.append(hint('请选择 common/characters/*.txt 编辑人物定义，或 history/countries/*.txt 编辑国家任用。其它文本继续使用 AST／全文。')); return; }
+    const d = X.describe(f.content, f.path), choices = d.characters;
+    let chosen = choices.find(c => c.id === state.character && c.indices.join('.') === state.characterAt.join('.'));
+    if (!chosen) chosen = choices.find(c => c.id === state.character) || choices[0];
+    const picker = select('nwCharacterPick', choices.map(c => ({value: c.indices.join('.'), label: c.id + ' · 行 ' + c.node.line})), chosen?.indices.join('.') || '');
+    picker.onchange = () => { const c = choices.find(c => c.indices.join('.') === picker.value); state.character = c?.id || null; state.characterAt = c?.indices.slice() || []; state.characterBranch = []; state.characterRole = []; renderPanel(); };
+    target.append(group('人物定义', label('人物记录（重复 ID 仍分别显示，导出校验会报告）', picker), hint('每个原生人物、instance 条件分支和兼任角色都是独立记录。这里编辑原文，不推断实际生效分支；国家任用在对应国家历史文件中编辑。')));
+    const newId = input('nwCharacterNewId');
+    target.append(group('新增人物', row(label('新的稳定人物 ID', newId), button('添加人物定义', 'nwCharacterAdd', () => { const id = newId.value; if (!X.validId(id)) throw Error('人物 ID 需要 Unicode 字母开头，可含字母、组合标记、数字、下划线、句点和连字符，至多128码点。'); return change(text => { const next = X.addCharacter(text, id); state.character = id; state.characterAt = []; state.characterBranch = []; state.characterRole = []; return next; }); }))));
+    if (!chosen) return;
+    state.character = chosen.id; state.characterAt = chosen.indices.slice();
+    let branch = chosen.branches.find(b => b.indices.join('.') === state.characterBranch.join('.')) || chosen.branches[0]; state.characterBranch = branch.indices.slice();
+    const branchPick = select('nwCharacterBranch', chosen.branches.map(b => ({value: b.indices.join('.'), label: b.label})), branch.indices.join('.'));
+    branchPick.onchange = () => { state.characterBranch = branchPick.value.split('.').map(Number); state.characterRole = []; renderPanel(); };
+    target.append(group('明确的人物分支', label('人物 ID · 只读', input('nwCharacterId', chosen.id, 'text', {readOnly: true})), label('人物根／instance 分支', branchPick), hint('重命名人物 ID 涉及跨文件引用，当前表单保持 ID；名称、本地化键、头像引用和各角色字段独立编辑。条件、可见性、DLC 与未知字段保留在原位置。')));
+    const at = branch.indices.slice(), nodes = branch.node.children;
+    const name = input('nwCharacterName', scalar(nodes.find(n => n.key === 'name')));
+    target.append(group('所选分支名称', row(label('直名或本地化键 · name', name), button('应用名称', 'nwCharacterNameApply', () => change(text => X.setName(text, at, name.value))))));
+    const portraits = group('所选分支头像引用');
+    const portraitRoot = nodes.filter(n => n.key === 'portraits');
+    if (portraitRoot.length > 1) portraits.append(hint('portraits 重复；使用 AST 明确修复后再应用表单。'));
+    for (const kind of X.catalogs.portraitKinds) for (const size of X.catalogs.portraitSizes) {
+      const channel = portraitRoot[0]?.children?.find(n => n.key === kind), field = input('nwCharacterPortrait_' + kind + '_' + size, scalar(channel?.children?.find(n => n.key === size)));
+      portraits.append(row(label(kind + ' / ' + size, field), button('应用引用', 'nwCharacterPortraitApply_' + kind + '_' + size, () => change(text => X.setPortrait(text, at, kind, size, field.value)))));
+    }
+    portraits.append(hint('这里只保存 GFX 或图片路径等原生引用，不创建或下载图像；对应文件、sprite 定义和编码由目标环境提供。')); target.append(portraits);
+    let selected = branch.roles.find(r => r.indices.join('.') === state.characterRole.join('.')) || branch.roles[0]; state.characterRole = selected?.indices.slice() || [];
+    const rolePick = select('nwCharacterRole', branch.roles.map(r => ({value: r.indices.join('.'), label: r.label})), selected?.indices.join('.') || '');
+    rolePick.onchange = () => { state.characterRole = rolePick.value.split('.').map(Number); renderPanel(); };
+    target.append(group('所选分支的兼任角色', label('明确的角色记录', rolePick), hint('country_leader、advisor、corps_commander、field_marshal、navy_leader 可并存。同类型重复角色按独立原文记录选择。')));
+    if (selected) {
+      const roleAt = selected.indices.slice(), box = group(selected.kind + ' · 行 ' + selected.node.line), roleNodes = selected.node.children || [];
+      if (!selected.node.children || selected.node.op !== '=' || selected.node.prefix) box.append(hint('该角色结构异常，请使用 AST／全文修复，原文保持。'));
+      const titles = {ideology:'领导人意识形态 ID',expire:'任期 YYYY.M.D 或 YYYY.M.D.H',slot:'顾问槽位 ID',idea_token:'顾问角色 idea_token',cost:'费用（0–1000000）',can_be_fired:'允许解雇',skill:'技能（0–100）',attack_skill:'进攻',defense_skill:'防御',planning_skill:'计划',logistics_skill:'后勤',maneuvering_skill:'机动',coordination_skill:'协调'};
+      for (const key of X.catalogs.fields[selected.kind]) {
+        const found = roleNodes.filter(n => n.key === key), value = scalar(found[0]);
+        const field = key === 'can_be_fired' ? select('nwCharacterField_' + key, [{value:'',label:'未设置'},{value:'yes',label:'yes'},{value:'no',label:'no'}], value) : input('nwCharacterField_' + key, value);
+        box.append(row(label((titles[key] || key) + ' · ' + key, field), button('应用', 'nwCharacterFieldApply_' + key, () => change(text => X.setRoleField(text, roleAt, key, field.value)))));
+        if (found.length > 1) box.append(hint(key + ' 重复，表单要求先通过 AST 明确条目。'));
+      }
+      const traits = roleNodes.filter(n => n.key === 'traits');
+      if (traits.length > 1) box.append(hint('traits 重复，先在 AST 明确修复；所有列表原文仍保留。'));
+      for (const [i, n] of (traits[0]?.children || []).entries()) {
+        const listIndex = roleNodes.indexOf(traits[0]), itemAt = roleAt.concat(listIndex, i), field = input('nwCharacterTrait_' + i, scalar(n));
+        box.append(row(label('特质 #' + (i + 1) + ' · 行 ' + n.line, field), button('应用特质', 'nwCharacterTraitApply_' + i, () => change(text => X.setTrait(text, roleAt, itemAt, field.value))), button('移除此条特质', 'nwCharacterTraitRemove_' + i, () => change(text => X.removeTrait(text, roleAt, itemAt)))));
+      }
+      const trait = input('nwCharacterTraitNew'); box.append(row(label('新增特质 ID', trait), button('添加特质', 'nwCharacterTraitAdd', () => change(text => X.addTrait(text, roleAt, trait.value)))), hint('特质、槽位和意识形态引用依赖目标 definitions；数字范围只代表编辑器有限静态校验。'), button('移除所选角色记录', 'nwCharacterRoleRemove', () => change(text => { const next = X.removeRole(text, roleAt); state.characterRole = []; return next; }), 'danger'));
+      target.append(box);
+    }
+    const roleKind = select('nwCharacterRoleNewKind', X.catalogs.roleKinds.map(value => ({value,label:value})), 'advisor'), ideology = input('nwCharacterRoleNewIdeology', 'neutrality'), slot = input('nwCharacterRoleNewSlot', 'political_advisor'), idea = input('nwCharacterRoleNewToken');
+    target.append(group('给所选分支增加角色', row(label('角色类型', roleKind), label('领导人 ideology', ideology), label('顾问 slot', slot), label('顾问 idea_token', idea)), button('添加独立角色', 'nwCharacterRoleAdd', () => change(text => { const next = X.addRole(text, at, roleKind.value, {ideology: ideology.value, slot: slot.value, idea_token: idea.value}); const b = X.describe(next).characters.find(c => c.indices.join('.') === chosen.indices.join('.')).branches.find(b => b.indices.join('.') === at.join('.')); state.characterRole = b.roles.at(-1).indices.slice(); return next; })), hint('新增同类型角色仍是独立记录；条件、装备、DLC 与游戏运行时选择不会被本表单推断。')));
+  }
+  function renderAppointments(target, f) {
+    const scopes = X.historyScopes(f.content, f.path); let selected = scopes.find(s => s.indices.join('.') === state.characterHistory.join('.')) || scopes[0]; state.characterHistory = selected.indices.slice();
+    const picker = select('nwAppointmentScope', scopes.map(s => ({value:s.indices.join('.'),label:s.label})), selected.indices.join('.'));
+    picker.onchange = () => { state.characterHistory = picker.value ? picker.value.split('.').map(Number) : []; renderPanel(); };
+    const scope = selected.indices.slice(), nodes = selected.node.children;
+    target.append(group('国家人物任用', label('明确的国家／日期／条件／TAG 作用域', picker), hint('recruit_character／retire_character／promote_character 使用人物 ID；activate_advisor／deactivate_advisor 使用 advisor.idea_token。招募和上任是不同操作；未知 limit 和代码块不作为已执行任用。')));
+    const labels = {recruit_character:'招募人物',retire_character:'解除人物全部职责',activate_advisor:'顾问上任',deactivate_advisor:'顾问离任',promote_character:'提拔国家领导人'};
+    for (const [i, n] of nodes.entries()) if (X.catalogs.commands.includes(n.key)) {
+      const at = scope.concat(i), idValue = n.key === 'promote_character' && n.children ? scalar(n.children.find(x => x.key === 'character')) : scalar(n), id = input('nwAppointmentId_' + i, idValue), box = group(labels[n.key] + ' · ' + n.key + ' · 行 ' + n.line), ideology = n.key === 'promote_character' ? input('nwAppointmentIdeology_' + i, scalar(n.children?.find(x => x.key === 'ideology'))) : null;
+      box.append(label(n.key.includes('advisor') ? '顾问角色 idea_token' : '人物 ID', id)); if (ideology) box.append(label('明确的 ideology（空白表示移除；多意识形态需选定）', ideology));
+      box.append(row(button('应用任用记录', 'nwAppointmentApply_' + i, () => change(text => X.setHistoryReference(text, f.path, scope, at, id.value, ideology ? ideology.value : undefined))), button('移除此条任用', 'nwAppointmentRemove_' + i, () => change(text => X.removeHistoryReference(text, f.path, scope, at))))); target.append(box);
+    }
+    const kind = select('nwAppointmentNewCommand', X.catalogs.commands.map(value => ({value,label:labels[value]+' · '+value})), 'recruit_character'), id = input('nwAppointmentNewId'), ideology = input('nwAppointmentNewIdeology');
+    target.append(group('添加任用语句', row(label('原生操作', kind), label('人物 ID／顾问 idea_token', id), label('提拔 ideology（仅 promote_character；可空）', ideology)), button('添加独立任用记录', 'nwAppointmentAdd', () => change(text => X.addHistoryReference(text, f.path, scope, kind.value, id.value, ideology.value))), hint('这里编辑国家历史原文，不创建国家、人物贴图或任用的运行时证明。CHARACTER 作用域与动态 add_*_role 扩展继续使用 AST／全文。')));
   }
   function renderStates(target, f) {
     if (!S) { target.append(hint('州适配器未加载，请重新解压完整程序。')); return; }
@@ -138,7 +208,7 @@
     const ideas = group('初始法律、国家精神与可用人物');
     const known = ['add_ideas', 'remove_ideas', 'recruit_character', 'activate_advisor', 'deactivate_advisor'];
     for (const [index, n] of scope.entries()) if (known.includes(n.key)) { const at = state.scope.concat(index), field = input('nwPoliticalRef_' + index, valueText(f.content, n)); ideas.append(row(label(n.key + ' · 行 ' + n.line + '（原生值／列表）', field), button('应用', '', () => change(text => W.setValue(text, at, field.value))), button('删除', '', () => change(text => W.removeNode(text, at))))); }
-    const type = select('nwReferenceType', [{ value: 'add_ideas', label: '添加法律／精神' }, { value: 'remove_ideas', label: '移除法律／精神' }, { value: 'recruit_character', label: '招募人物引用' }, { value: 'activate_advisor', label: '顾问上任' }, { value: 'deactivate_advisor', label: '顾问离任' }], 'add_ideas'), id = input('nwReferenceId'); ideas.append(row(label('操作', type), label('定义 ID', id), button('添加引用', 'nwReferenceAdd', () => change(text => W.addStatement(text, state.scope, type.value, token(id.value))))), hint('法律、顾问、理论家、军队参谋等使用目标环境的 ideas／characters 定义。招募人物并不保证所有角色已激活。角色完整定义可打开 common/characters 文件用 AST／全文编辑；不会凭空创建人物贴图。')); target.append(ideas);
+    const type = select('nwReferenceType', [{ value: 'add_ideas', label: '添加法律／精神' }, { value: 'remove_ideas', label: '移除法律／精神' }, { value: 'recruit_character', label: '招募人物引用' }, { value: 'activate_advisor', label: '顾问上任' }, { value: 'deactivate_advisor', label: '顾问离任' }], 'add_ideas'), id = input('nwReferenceId'); ideas.append(row(label('操作', type), label('定义 ID', id), button('添加引用', 'nwReferenceAdd', () => change(text => W.addStatement(text, state.scope, type.value, token(id.value))))), hint('法律、顾问、理论家、军队参谋等使用目标环境的 ideas／characters 定义。招募人物并不保证所有角色已激活。角色定义可打开 common/characters 文件的“人物与任用”页；头像只保存引用，不生成素材。')); target.append(ideas);
     const oob = group('初始军队引用'); for (const key of ['oob', 'set_oob', 'set_air_oob', 'set_naval_oob']) { const existing = scope.find(n => n.key === key), value = input('nwOob_' + key, scalar(existing)); oob.append(row(label(key + '（history/units 下不含 .txt 的文件名）', value), button('应用', 'nwOobApply_' + key, () => change(text => W.setField(text, state.scope, key, quote(token(value.value))))))); } oob.append(hint('set_oob 会替换本国之前注册的无 key 初始 OOB。保留原文件中的 DLC／日期条件，选择正确分支编辑；不要把立即加载的 load_oob 当开局数量编辑。')); target.append(oob);
   }
   const diplomacy = {
@@ -205,7 +275,7 @@
   }
   function renderSource(target, f) { target.replaceChildren(); const raw = e('textarea', undefined, { id: 'nwRaw', value: f.content, rows: 20, spellcheck: false }), pending = e('p', '', { id: 'nwRawPending' }); state.rawBase = f.content; state.rawExact = f.content; state.rawDirty = false; raw.oninput = () => { state.rawExact = exactRawEdit(state.rawExact, raw.value); state.rawDirty = state.rawExact !== state.rawBase; pending.textContent = state.rawDirty ? '全文尚未应用；切换文件／关闭／保存前会先校验并提交。' : ''; }; target.append(hint('编辑真实原生文本。代码块按语法检查；不执行脚本，不把自然语言变成游戏效果。未改动部分的 BOM、CRLF、注释与未知字段按原文保留。'), raw, pending, row(button('应用全文', 'nwRawApply', commitPending), button('撤销未应用全文', 'nwRawDiscard', () => { state.rawDirty = false; renderSource(target, current()); }))); }
   function commitPending() { if (!state.rawDirty) return true; const f = current(), raw = $('nwRaw'); if (!f || !raw) return true; return protect(() => { const content = state.rawExact, base = state.rawBase; if (isScript(f.path)) W.parseScript(content, f.path); const ok = editFiles(rows => { const target = rows.find(x => x.id === f.id); if (!target || target.content !== base) throw Error('原文件已被其它操作更改；复制当前全文草稿后刷新。'); target.content = content; }, '原生全文已提交。'); if (ok) { state.rawDirty = false; state.rawBase = content; state.rawExact = content; } return ok; }); }
-  function showDiagnostics() { if (!commitPending()) return; const result = W.inspectFiles(files()); const issues = [...(result.errors || []), ...(result.warnings || []), ...(result.stateWarnings || [])]; status((result.ok ? '原生语法与有限语义校验通过。' : '原生校验未通过。') + '\n' + issues.map(x => (x.path || '') + (x.line ? ':' + x.line : '') + ' [' + x.code + '] ' + x.message).join('\n') + '\nengineVerified=false', !result.ok); }
+  function showDiagnostics() { if (!commitPending()) return; const result = W.inspectFiles(files()); const issues = [...(result.errors || []), ...(result.warnings || []), ...(result.stateWarnings || []), ...(result.characterWarnings || [])]; status((result.ok ? '原生语法与有限语义校验通过。' : '原生校验未通过。') + '\n' + issues.map(x => (x.path || '') + (x.line ? ':' + x.line : '') + ' [' + x.code + '] ' + x.message).join('\n') + '\nengineVerified=false', !result.ok); }
   async function previewDirectory() {
     const epoch = ++state.epoch; state.pending = null; $('nwImportApply').disabled = true; const chosen = [...$('nwDirectory').files]; if (!chosen.length) return;
     try { const maxFiles = 1100; if (chosen.length > maxFiles) throw Error('文件数超过 ' + maxFiles + '。'); let total = 0; const map = Object.create(null), paths = chosen.map(f => f.webkitRelativePath || f.name), first = paths[0].split('/')[0], strip = chosen.every((f, i) => f.webkitRelativePath && paths[i].startsWith(first + '/'));

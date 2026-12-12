@@ -1,8 +1,8 @@
-# 原生文件导入格式 · 0.4.0-alpha
+# 原生文件导入格式 · 0.5.0-alpha
 
 [导入器](native-import.js) 的 `FocusForgeNative.inspectNativeFiles(files, options)` 接收相对 POSIX 路径到 UTF-8 文本的普通对象，不访问文件系统、网络、游戏或存档。调用方负责选择和解码文件。返回值含 `ok`、`project`（失败时为 `null`）、带路径／行号的 `errors`、`warnings`、`unsupported`、`sourceFiles` 和 `engineVerified: false`。
 
-默认 `options.mode` 为 `strict`；只有明确传入 `mode: 'workspace'` 才使用保留原文的工作区模式。其余可选字段为 `id/name/tag/treeId`，未知选项拒绝。浏览器须先加载 [native-states.js](native-states.js)、[native-workspace.js](native-workspace.js)、[core.js](core.js)，再加载 [native-import.js](native-import.js)。**成功导入不表示所有脚本语义有效，也不表示游戏实测通过。**
+默认 `options.mode` 为 `strict`；只有明确传入 `mode: 'workspace'` 才使用保留原文的工作区模式。其余可选字段为 `id/name/tag/treeId`，未知选项拒绝。浏览器须先加载 [native-states.js](native-states.js)、[native-characters.js](native-characters.js)、[native-workspace.js](native-workspace.js)、[core.js](core.js)，再加载 [native-import.js](native-import.js)。**成功导入不表示所有脚本语义有效，也不表示游戏实测通过。**
 
 ## A. 完整 Focus Forge 导出包
 
@@ -15,6 +15,8 @@
 “国家与原生工作区 → 加入已解压原生目录”只加入 `nativeFiles`。如果完整 Forge 包还含结构化国策、精神或编制，这个入口会拒绝部分提取，并提示改走顶部完整导入，避免丢失结构化内容。仅原生文件的已验证包可以加入当前工程；重复路径仍整批拒绝。
 
 含州原文的新包附 `focus-forge-state-workspace.json`，配置为 `state-territory-v1`。标记缺失、修改、配套脚本不符或额外文件仍导致完整包验证失败。未标记历史包按旧序列化精确比对，再运行当前州规则；新诊断以 `legacy_state_revalidation/legacy_state_draft` 列出，原文作为待修复草稿保留，当前导出与合并继续阻止。普通 UI 导出不使用历史配置。详见 [STATE-FORMAT.md](STATE-FORMAT.md)。
+
+含人物定义或国家历史的当前包增加 `focus-forge-character-workspace.json`（`character-role-v1`）。有该标记按当前序列化核对；只有州标记按 0.4 状态序列化核对；两者都无则使用更早序列化。所有配置仍比对完整路径集与每份文本字节。旧包验真后当前州／人物规则复检，新增问题以 `legacy_state_revalidation/legacy_character_revalidation/legacy_native_draft` 保留完整草稿，当前导出与合并受阻。详见 [CHARACTER-FORMAT.md](CHARACTER-FORMAT.md)。
 
 ## B. 默认 strict：手写国策支持子集
 
@@ -41,7 +43,7 @@ localisation/english/<filename>.yml
 const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' });
 ```
 
-每个接收文件映射到 schema 2 的精确记录 `{id,path,content}`。`content` 保留完整原文，包括未知字段、注释、重复块、BOM 和 CRLF。多个国家可在同一工作区编辑，专用政治／外交／初始陆军／初始科技表单直接修改真实原生文本。其它内容可用 AST／全文；不会通过删除未识别字段缩成单树模型。
+每个接收文件映射到 schema 2 的精确记录 `{id,path,content}`。`content` 保留完整原文，包括未知字段、注释、重复块、BOM 和 CRLF。多个国家可在同一工作区编辑，专用政治／外交／初始陆军／初始科技／州／人物角色表单直接修改真实原生文本。其它内容可用 AST／全文；不会通过删除未识别字段缩成单树模型。
 
 支持的路径为根 `descriptor.mod`，或下列根目录下的文本：`common`、`history`、`events`、`decisions`、`interface`、`localisation`、`map`、`gfx`、`music`、`sound`、`tutorial`、`portraits`。后缀限 `.txt/.gui/.gfx/.asset/.mod/.yml/.yaml/.csv/.lua/.json/.md`。这不是任意目录或任意完整 MOD 支持；图片、音频、压缩包及其它二进制资源不支持。
 
@@ -55,7 +57,9 @@ const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' })
 
 州表单编辑 `history/states/*.txt` 的五个根属性、六资源，以及明确历史作用域内的归属／控制／核心／宣称和十五种州／省份建筑。州 ID 与省份划分只读；未知、DLC 和国家子块原样保留。州诊断进入预览、核心校验和编译依赖清单；完整界限见 [STATE-FORMAT.md](STATE-FORMAT.md)。
 
-**国家 history／OOB／州 history 必须从目标完整基底开始。** 编译按原路径覆盖完整文件，不会与未导入的原版 history 自动合并。导出不会自动创建目标 TAG、领土、人物、旗帜、单位、装备、科技、关系修正或 DLC。外部引用以警告／依赖说明列出，不证明它们在目标环境存在。自有 [国家示例](examples/country-workspace.focus-forge.json) 的 `AAA/BBB` 为虚构国家，只用于演示；不能当作原版完整 history 安装。
+人物表单对 `common/characters/*.txt` 的人物根与重复 instance、五类角色和逐项特质分别明确选取；国家 history 中五种任用命令区分人物 ID 与顾问 idea_token。Unicode ID 精确保形、费用十进制、共享候选不丢弃、opaque 特质不猜测，详见人物格式文档。
+
+**国家 history／OOB／州 history／人物定义必须从目标完整基底开始。** 编译按原路径覆盖完整文件，不会与未导入的原版 history 自动合并。导出不会自动创建目标 TAG、领土、人物、旗帜、单位、装备、科技、关系修正或 DLC。外部引用以警告／依赖说明列出，不证明它们在目标环境存在。自有 [国家示例](examples/country-workspace.focus-forge.json) 的 `AAA/BBB` 为虚构国家，只用于演示；不能当作原版完整 history 安装。
 
 ## 编码、安全与两层预算
 
@@ -70,4 +74,4 @@ const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' })
 
 包和工程门槛较大用于容纳原生全文、JSON 转义及包装开销，不是扩大源文件预算。浏览器恢复还受 localStorage 配额约束，达到工程文件门槛不保证能自动恢复。
 
-新旧模块、工程迁移及真实浏览器下载的复现命令见 [README](README.md)。当前结果见 [0.3.1 测试证据](TESTED-0.3.1.md)；[0.3.0 结果](TESTED-0.3.0.md)和[更早测试记录](TESTED.md)保持历史状态，不能替代本次数值 setter 修复的验收。所有模式始终 `engineVerified: false`。
+新旧模块、工程迁移及真实浏览器下载的复现命令见 [README](README.md)。当前结果见 [0.5 测试证据](TESTED-0.5.0.md)；[0.4 结果](TESTED-0.4.0.md)、[0.3.1 结果](TESTED-0.3.1.md)、[0.3.0 结果](TESTED-0.3.0.md)和[更早测试记录](TESTED.md)保持历史状态，不能替代本次数值 setter 修复的验收。所有模式始终 `engineVerified: false`。
