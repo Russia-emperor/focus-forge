@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1-alpha — correct country-history setters
+
+- Corrects country-number forms and finite checks to use `set_research_slots`, `set_stability`, `set_war_support`, and `set_political_power`; `capital` stays unchanged. These are country-history setters, separate from focus increase effects and trigger conditions.
+- Reads and updates only the canonical setters in the forms. Existing `research_slots/stability/war_support/political_power` source text remains unchanged and is reported as `native_opaque`; opening an old file does not rename or delete unknown identifiers. Creators must explicitly inspect and repair intended country-history commands in AST/full-source editing.
+- Keeps schema 2 / wrapper 3, native file IDs, stable UIDs, paths and whole-text merge rules. Explicit content edits create normal revisions; no implicit semantic migration is performed.
+- Records the four setter symbols from official local effect documentation and the 0–1 stability/war-support convention from actual base-game history files. Documentation examples differ in scale; no game-engine verification is inferred.
+- Adds targeted regression coverage for the corrected native output and preserved old text. Current results and publication status must be checked against [0.3.1 evidence](TESTED-0.3.1.md); the unchanged [0.3.0 evidence](TESTED-0.3.0.md) is historical and does not prove this fix. `engineVerified=false`.
+
 ## 0.3.0-alpha — country and native text workspace
 
 - Adds an offline Help / FAQ toolbar entry covering installation paths, descriptors, native scripts/localisation, saved JSON, dependencies and common round-trip questions. Help opens in a separate tab while the current project stays open.

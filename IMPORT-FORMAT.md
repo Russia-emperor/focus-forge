@@ -1,4 +1,4 @@
-# 原生文件导入格式 · 0.3.0-alpha
+# 原生文件导入格式 · 0.3.1-alpha
 
 [导入器](native-import.js) 的 `FocusForgeNative.inspectNativeFiles(files, options)` 接收相对 POSIX 路径到 UTF-8 文本的普通对象，不访问文件系统、网络、游戏或存档。调用方负责选择和解码文件。返回值含 `ok`、`project`（失败时为 `null`）、带路径／行号的 `errors`、`warnings`、`unsupported`、`sourceFiles` 和 `engineVerified: false`。
 
@@ -47,6 +47,7 @@ const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' })
 - JSON 做 JSON 解析；其它接收文本保留全文，不提供通用 YAML／Lua／地图／GUI 语义验证。原生本地化的编码／键／引用正确性仍由创作者核验。
 - AST 使用源范围定位，修改后重解析；重复字段由索引明确选择，不猜测替换。单值输入须恰好一个值／块，尾随行注释可能遮住邻字段时拒绝，可改在全文中编辑。
 - 选择根／日期／条件作用域后再用专用表单。DLC 分支、其它国家作用域和未知块保留，工具不会推断开局实际执行哪个分支。
+- 0.3.1 国家数值表单只读取／写入 `set_research_slots/set_stability/set_war_support/set_political_power`，首都仍用 `capital`；稳定度和战争支持度采用实际 history 的 0–1 比例。旧原文的 `research_slots/stability/war_support/political_power` 保留并列 `native_opaque` 警告，不自动更名或删除，不当作已确认设值效果。作者须明确用 AST／全文修复正确作用域；schema 2／wrapper 3、文件 UID／路径／整份文本合并规则不变。
 - 初始数量写入 OOB 真实 `division` 条目；`location` 是省份 ID。编制改名同步明确作用域中的部署引用，嵌套同名定义造成遮蔽歧义时拒绝。海空与复杂 OOB 仍走 AST／全文。
 - 科技等级编辑写入 `set_technology`，通常 1 为解锁，0 为未解锁／撤销等级；移除记录不能冒称撤销解锁。`popup` 和动态块保留，不当作科技等级。科技树定义本身在 `common/technologies` 中编辑。
 
@@ -65,4 +66,4 @@ const result = FocusForgeNative.inspectNativeFiles(files, { mode: 'workspace' })
 
 包和工程门槛较大用于容纳原生全文、JSON 转义及包装开销，不是扩大源文件预算。浏览器恢复还受 localStorage 配额约束，达到工程文件门槛不保证能自动恢复。
 
-新旧模块、工程迁移及真实浏览器下载的复现命令见 [README](README.md)。新版结果见 [0.3 测试证据](TESTED-0.3.0.md)，旧结果见 [历史测试记录](TESTED.md)；不能用旧版通过数替代新功能验收。所有模式始终 `engineVerified: false`。
+新旧模块、工程迁移及真实浏览器下载的复现命令见 [README](README.md)。当前结果见 [0.3.1 测试证据](TESTED-0.3.1.md)；[0.3.0 结果](TESTED-0.3.0.md)和[更早测试记录](TESTED.md)保持历史状态，不能替代本次数值 setter 修复的验收。所有模式始终 `engineVerified: false`。

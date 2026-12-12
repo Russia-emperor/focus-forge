@@ -74,7 +74,12 @@
   function renderPolitics(target, f, scope) {
     if (!/^history\/countries\//i.test(f.path)) target.append(hint('政治表单面向 history/countries 原生文件；当前路径请自行确认国家作用域。'));
     const simple = group('初始国家数值');
-    for (const [key, title, min, max, integer] of [['capital', '首都州 ID', 1, 999999, true], ['research_slots', '科研槽数量', 0, 100, true], ['stability', '稳定度（0–1）', 0, 1, false], ['war_support', '战争支持度（0–1）', 0, 1, false], ['political_power', '初始政治点', -100000, 100000, false]]) { const rows = scope.filter(n => n.key === key), field = input('nwPolitical_' + key, scalar(rows[0]), 'number', { step: integer ? '1' : 'any' }); simple.append(row(label(title, field), button('应用', 'nwPoliticalApply_' + key, () => change(text => W.setField(text, state.scope, key, nativeNumber(field.value, min, max, integer)))), button('移除该项', '', () => change(text => { const at = findUnique(text, state.scope, key); return at ? W.removeNode(text, at) : text; })))); }
+    // DOM IDs stay stable; country history uses setter effects, not modifier/trigger names.
+    for (const [key, nativeKey, title, min, max, integer] of [['capital', 'capital', '首都州 ID', 1, 999999, true], ['research_slots', 'set_research_slots', '科研槽数量', 0, 100, true], ['stability', 'set_stability', '稳定度（0–1）', 0, 1, false], ['war_support', 'set_war_support', '战争支持度（0–1）', 0, 1, false], ['political_power', 'set_political_power', '初始政治点', -100000, 100000, false]]) {
+      const rows = scope.filter(n => n.key === nativeKey), field = input('nwPolitical_' + key, scalar(rows[0]), 'number', { step: integer ? '1' : 'any' });
+      simple.append(row(label(title + ' · ' + nativeKey, field), button('应用', 'nwPoliticalApply_' + key, () => { if (rows.some(n => n.op !== '=')) throw Error(nativeKey + ' 必须使用 =；原文保留，请在 AST／全文中明确修复。'); return change(text => W.setField(text, state.scope, nativeKey, nativeNumber(field.value, min, max, integer))); }), button('移除该项', '', () => change(text => { const at = findUnique(text, state.scope, nativeKey); return at ? W.removeNode(text, at) : text; }))));
+      if (key !== nativeKey && scope.some(n => n.key === key)) simple.append(hint('发现原有 ' + key + ' 字段：原文保留，不当作 ' + nativeKey + ' 的初值，也不会自动改名或删除；请在 AST／全文中核查其上下文。'));
+    }
     target.append(simple);
     const politicsRows = scope.map((n, i) => ({ n, i })).filter(x => x.n.key === 'set_politics');
     const politics = group('执政党与选举'); if (politicsRows.length > 1) politics.append(hint('此作用域有重复 set_politics；请使用 AST 明确条目，避免覆盖。'));

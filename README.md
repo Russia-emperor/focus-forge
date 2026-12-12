@@ -2,7 +2,7 @@
 
 **离线优先的 Hearts of Iron IV 国策与原生文本编辑器。** 可设计一棵结构化国策树，也可在同一工程内编辑多国政治、外交、初始陆军和初始科技文件，保存工程并导出原生补丁。
 
-**0.3.0-alpha · 开发预览。** 核心为 `schemaVersion: 2`，保存文档为 `formatVersion: 3`；所有导出保持 `engineVerified: false`。**“所有游戏内容”尚未完全覆盖**：四类优先内容有专用表单，其它受支持的 UTF-8 原生文件可用 AST／全文编辑，但没有全部字段的语义表单或完整 MOD 兼容保证。独立工具与 Terra Dawn 自用编辑器及其 MOD 数据分开交付。
+**0.3.1-alpha · 开发预览。** 核心为 `schemaVersion: 2`，保存文档为 `formatVersion: 3`；所有导出保持 `engineVerified: false`。**“所有游戏内容”尚未完全覆盖**：四类优先内容有专用表单，其它受支持的 UTF-8 原生文件可用 AST／全文编辑，但没有全部字段的语义表单或完整 MOD 兼容保证。独立工具与 Terra Dawn 自用编辑器及其 MOD 数据分开交付。
 
 ## 下载与启动
 
@@ -34,6 +34,8 @@
 | 外交关系 | 保障独立、军事通行、外交条约启停、阵营加入／创建、关系修正、自治关系 | 国家／阵营模板／修正／自治等级定义及复杂外交规则；引用存在性和运行时方向须在目标环境核验 |
 | 初始军队 | OOB 陆军编制、营与支援连坐标、部署师名称／编制／位置省份／经验／装备／人力因子；批量增加真实 `division` 条目 | 海军、空军、装备变体及复杂 OOB 的语义表单；兵种、装备和省份定义 |
 | 初始科技 | `set_technology` 的 ID 与整数等级 0–100；通常 1 表示解锁，0 写入未解锁／撤销等级 | 科技树定义、图示、前置和装备模型；动态科技块保留，可在 AST／全文修改 |
+
+0.3.1 的国家数值表单使用原生设值命令：科研槽 `set_research_slots`、稳定度 `set_stability`、战争支持度 `set_war_support`、政治点 `set_political_power`；首都仍为 `capital`。稳定度与战争支持度按实际原生 history 使用 0–1。表单只读取并修改这些正确命令，不会把旧文本中的 `research_slots/stability/war_support/political_power` 自动改名或删除；这些未知／旧标识保留并列 `native_opaque` 警告，不当作已确认的设值效果。旧工程需要创作者核对作用域后明确用 AST／全文修正，schema 2／wrapper 3 及原生文件 UID 保持兼容。
 
 同一作用域的重复字段不会猜测替换，请用 AST 明确选择条目。OOB 编制改名同步所选作用域中的部署引用；遇到嵌套同名定义会拒绝歧义改名。源文件未知字段、注释、BOM、CRLF 和重复块随工程保存；局部修改保留未选中文本。有限语法／数值检查不能证明所有原生命令语义正确。范围清单与验收要求见 [COVERAGE.md](COVERAGE.md)。
 
@@ -110,7 +112,7 @@ node test-country-browser.cjs
 
 浏览器测试使用自己的无头进程和隔离临时 profile，不连接日常浏览器；通过 `FOCUS_FORGE_BROWSER` 指定 Edge/Chromium 可执行文件。默认 Windows Edge 路径，报告默认写入被忽略的本地测试目录。测试使用的本机 CDP 接口不是工具的网络依赖。
 
-- 本版实际测试记录、未验证边界：[0.3 测试证据](TESTED-0.3.0.md)；原样保留的 [历史测试记录](TESTED.md) 不代表新功能已通过。
+- 当前 0.3.1 的测试与未验证边界见 [0.3.1 测试证据](TESTED-0.3.1.md)，本次修复的最终状态以该报告为准；原样保留的 [0.3.0 记录](TESTED-0.3.0.md) 和 [更早记录](TESTED.md) 不构成本次修复的通过证明。
 - 贡献与安全：[CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md)。
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)。
 

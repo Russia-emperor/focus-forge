@@ -37,6 +37,21 @@
 | 日期比较 | [germany.txt:9090](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L9090>)；[germany.txt:12359](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L12359>) | `date < YYYY.M.D` 与 `date > YYYY.M.D`；包含式比较改写为 NOT，等值为两个 NOT 的 AND，不凭空发出 `>=` token |
 | country flags | [germany.txt:18541–18578](<D:/Hearts of Iron IV/common/national_focus/germany.txt#L18541-L18578>) | `has_country_flag` / `set_country_flag`。本工具用工程/对象 ID 隔离 template 与 once-selection flags |
 
+## 0.3.1 国家数值 setter 的纠正证据
+
+0.3.1 纠正国家 history 的数值表单与有限检查：正确命令见下表，`capital` 继续沿用原生首都字段。这里记录命令符号和采用范围，不复制游戏脚本或素材，也未运行游戏。
+
+| 数值 | 官方文档位置 | 正确命令与界限来源 |
+|---|---|---|
+| 政治点 | [effects文档:7519](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7519>) | `set_political_power` 是 COUNTRY 设值命令；不以裸 `political_power` 冒充 |
+| 科研槽 | [effects文档:7643](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7643>)；[ENG历史:118](<D:/Hearts of Iron IV/history/countries/ENG - Britain.txt#L118>) | `set_research_slots` 设置科研槽数量，实际 history 使用整数 |
+| 稳定度 | [effects文档:7674](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7674>)；[AST历史:4](<D:/Hearts of Iron IV/history/countries/AST - Australia.txt#L4>)、[ENG历史:120](<D:/Hearts of Iron IV/history/countries/ENG - Britain.txt#L120>) | `set_stability`；按实际 history 的 0.7／0.6 等比例值采用表单 0–1 |
+| 战争支持度 | [effects文档:7942](<D:/Hearts of Iron IV/documentation/effects_documentation.md#L7942>)；[AST历史:5](<D:/Hearts of Iron IV/history/countries/AST - Australia.txt#L5>)、[ENG历史:121](<D:/Hearts of Iron IV/history/countries/ENG - Britain.txt#L121>) | `set_war_support`；按实际 history 的 0／0.1 等比例值采用表单 0–1 |
+
+本机 effects 文档的稳定度／战争支持度示例写作 80，和实际原生 history 的比例形式有差异。本工具依据实际 history 采用 0–1；符号与值域核查不是引擎实测，也不宣称所有版本采用完全相同的解释。国策的 `add_stability/add_war_support/add_political_power` 与触发器 `has_*` 保持各自语义，不能全局替换为 setter。
+
+旧用户原文中的 `research_slots/stability/war_support/political_power` 不会自动改名、删除或被当作已确认设值命令；它们保留并列 `native_opaque` 警告。表单只读取／写入正确 setter。schema 2／wrapper 3 及原生文件 UID、路径、全文合并语义不变；作者须核对作用域后明确用 AST／全文修复旧文本，普通保存与导出不构成隐式语义迁移。本次修复结果见 [0.3.1测试证据](TESTED-0.3.1.md)，旧报告不替代本次回归。
+
 ## 0.3 国家工作区的新增只读证据
 
 以下仅列可复查位置、命令形状与采用范围，不复制游戏脚本文件；官方文档与本机实例都不是本工具的引擎实测。路径根仍为上述只读安装。
@@ -124,7 +139,7 @@
 node test-core.cjs
 ```
 
-以下是早期核心的历史记录：Node v24.21.0 实跑 **29 项通过**。此数字保留原记录，不代表0.3工作区新增功能已通过；本版结果见 [0.3测试证据](TESTED-0.3.0.md)，旧版结果见 [历史测试记录](TESTED.md)。
+以下是早期核心的历史记录：Node v24.21.0 实跑 **29 项通过**。此数字保留原记录，不代表0.3工作区新增功能已通过；当前修复结果见 [0.3.1测试证据](TESTED-0.3.1.md)；[0.3.0记录](TESTED-0.3.0.md)与[更早测试记录](TESTED.md)仍按历史保存。
 
 - CommonJS 与 browser global；没有 TextEncoder 的浏览器替代路径；中文/emoji UTF-8。
 - 工程默认值、addFocus 原地返回与输入数组隔离、失败原子性、空树保存/编译边界。

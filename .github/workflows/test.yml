@@ -42,7 +42,7 @@ jobs:
       - name: Check release allowlist and archive
         run: |
           node package.cjs
-          node verify-release.cjs dist/focus-forge-0.3.0-alpha.zip --source .
+          node verify-release.cjs dist/focus-forge-0.3.1-alpha.zip --source .
   browser:
     runs-on: windows-latest
     timeout-minutes: 15

@@ -73,6 +73,12 @@ Repeatedly importing the same valid v2 wrapper produces the same migrated revisi
 
 The core compiler still accepts exact schema 1 to verify historical embedded native packages. A native package embeds core JSON, not wrapper UID/ancestry; reimporting it creates a new lineage. Preserve the saved wrapper v3 file when continuing a mergeable branch.
 
+## 0.3.1 native text compatibility
+
+The country-number form correction keeps core schema 2 and wrapper format 3. Forms read/update `set_research_slots`, `set_stability`, `set_war_support`, and `set_political_power`; `capital` is unchanged. Existing source identifiers `research_slots/stability/war_support/political_power` are preserved with `native_opaque` warnings, not silently treated as canonical setters.
+
+Loading, saving or exporting an old document does not rename/delete those source identifiers or regenerate native file IDs, UIDs or paths. The creator must inspect the correct execution scope and explicitly repair intended commands through AST/full-source editing. Such an edit changes normal native `content`, creates a regular reconciled revision and follows the same whole-file conflict rules. Do not manually edit wrapper JSON or hashes to disguise a changed source as its old revision. The unchanged [0.3.0 evidence](TESTED-0.3.0.md) does not validate this correction; see [0.3.1 evidence](TESTED-0.3.1.md) for the current verification state.
+
 ## Merge rules
 
 Scalar fields merge automatically when only one side changed. Different changes on both sides conflict. Arrays are atomic merge units; both-sided edits require a choice. Entity order, delete/modify, same-UID additions, and independent entities colliding on an engine ID are explicit conflicts.

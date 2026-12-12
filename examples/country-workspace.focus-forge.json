@@ -2,15 +2,15 @@
   "format": "focus-forge-document",
   "formatVersion": 3,
   "lineage": {
-    "id": "ff_lineage_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_t",
-    "root": "ff_root_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_u"
+    "id": "ff_lineage_38144354e32edfc2933ee922273da64f_mxk63z3y_17",
+    "root": "ff_root_38144354e32edfc2933ee922273da64f_mxk63z3y_18"
   },
-  "revision": "ff_rev_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_15_c2b3a52cb2b7ac7b3a8ac3b61f4e35790e23571759ef67316ee143ad3058f23c",
+  "revision": "ff_rev_38144354e32edfc2933ee922273da64f_mxk63z3y_1j_667430777757716a4faabfc0e985ac33cc47c754f3483ab9a332223d6faf2db2",
   "ancestors": [],
   "identities": {
     "trees": [
       {
-        "uid": "ff_tree_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_v",
+        "uid": "ff_tree_38144354e32edfc2933ee922273da64f_mxk63z3y_19",
         "id": "native_workspace_tree"
       }
     ],
@@ -19,39 +19,39 @@
     "templates": [],
     "nativeFiles": [
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_w",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1a",
         "id": "native_file_1"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_x",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1b",
         "id": "native_file_2"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_y",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1c",
         "id": "native_file_3"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_z",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1d",
         "id": "native_file_4"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_10",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1e",
         "id": "native_file_5"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_11",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1f",
         "id": "native_file_6"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_12",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1g",
         "id": "native_file_7"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_13",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1h",
         "id": "native_file_8"
       },
       {
-        "uid": "ff_nativeFile_a8c7526b6cd747a603ea12f3a92256a7_mxk2p3sn_14",
+        "uid": "ff_nativeFile_38144354e32edfc2933ee922273da64f_mxk63z3y_1i",
         "id": "native_file_9"
       }
     ]
@@ -95,7 +95,7 @@
       {
         "id": "native_file_5",
         "path": "history/countries/AAA - Civic Sample.txt",
-        "content": "﻿# Original sample, preserve CRLF and unknown blocks\r\ncapital = 1\r\nset_oob = \"AAA_sample\"\r\nstability = 0.5\r\nwar_support = 0.3\r\nset_politics = { ruling_party = democratic last_election = \"1935.1.1\" election_frequency = 48 elections_allowed = yes }\r\nset_popularities = { democratic = 60 neutrality = 20 fascism = 10 communism = 10 }\r\nset_technology = { sample_tech = 1 popup = no }\r\nadd_ideas = { sample_law sample_spirit }\r\nrecruit_character = AAA_sample_advisor\r\nactivate_advisor = AAA_sample_advisor\r\nunknown_mod_block = { nested = { flag = abc } }\r\n1939.1.1 = { set_politics = { elections_allowed = no } }\r\n1939.1.1 = { custom_effect = yes }\r\n"
+        "content": "﻿# Original sample, preserve CRLF and unknown blocks\r\ncapital = 1\r\nset_oob = \"AAA_sample\"\r\nset_stability = 0.5\r\nset_war_support = 0.3\r\nset_political_power = 10\r\nset_research_slots = 3\r\nset_politics = { ruling_party = democratic last_election = \"1935.1.1\" election_frequency = 48 elections_allowed = yes }\r\nset_popularities = { democratic = 60 neutrality = 20 fascism = 10 communism = 10 }\r\nset_technology = { sample_tech = 1 popup = no }\r\nadd_ideas = { sample_law sample_spirit }\r\nrecruit_character = AAA_sample_advisor\r\nactivate_advisor = AAA_sample_advisor\r\nunknown_mod_block = { nested = { flag = abc } }\r\n1939.1.1 = { set_politics = { elections_allowed = no } }\r\n1939.1.1 = { custom_effect = yes }\r\n"
       },
       {
         "id": "native_file_6",

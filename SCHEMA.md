@@ -1,4 +1,4 @@
-# Focus Forge schema 2 / 核心接口
+# Focus Forge schema 2 / 核心接口 · 0.3.1-alpha
 
 这是零依赖纯 JavaScript 的有限结构化国策模型与原生文本工作区。浏览器使用 `globalThis.FocusForge`，Node 使用 `require('./core.js')`，两者为同一实现；浏览器须先加载 [native-workspace.js](native-workspace.js)，再加载 [core.js](core.js)。核心不读写磁盘、网络、游戏安装或存档；调用方负责 JSON 保存与下载。所有导出保持 `engineVerified: false`。结构化区仍是一国一树，原生文件可覆盖多个国家；这不代表已实现所有游戏字段的语义编辑或任意完整 MOD 导入。
 
@@ -79,7 +79,9 @@ zipStore(files)                       // -> Uint8Array；UTF-8、CRC32、STORE �
 
 `.txt/.gui/.gfx/.asset/.mod` 使用有限 Clausewitz 语法检查，含比较符、列表、匿名块和 `rgb/hsv/hsv360` 块；JSON 另做 JSON 解析。其它文本保留和全文编辑，不承诺完整 YAML、Lua、地图或 GUI 语义。更多语法和入口预算见 [IMPORT-FORMAT.md](IMPORT-FORMAT.md)。
 
-国家 history 的有限语义检查针对根、识别的国家／日期／条件执行作用域：数值范围、选举日期与开关、支持率总和 100、科技直接等级 0–100／`popup` 控制。变量和未知块保留并列警告。OOB 检查当前作用域的唯一编制名、营／支援坐标、部署师引用与数值。外部 OOB、角色、法律、精神、国家、自治等级、关系修正、单位、装备、科技与省份仍是目标环境依赖，警告不证明存在性。
+国家 history 的有限语义检查针对根、识别的国家／日期／条件执行作用域。国家数值 setter 为 `set_research_slots`（整数科研槽）、`set_stability`（0–1）、`set_war_support`（0–1）、`set_political_power`（政治点）；首都字段继续使用 `capital`。表单只读取／修改这些正确命令，检查其数值与其它选举日期／开关、支持率总和 100、科技直接等级 0–100／`popup` 控制。变量和未知块保留并列警告。OOB 检查当前作用域的唯一编制名、营／支援坐标、部署师引用与数值。外部 OOB、角色、法律、精神、国家、自治等级、关系修正、单位、装备、科技与省份仍是目标环境依赖，警告不证明存在性。
+
+0.3.1 不改变 schema 2／wrapper 3。旧原文的 `research_slots/stability/war_support/political_power` 原样保留并列 `native_opaque` 警告，不自动映射成已确认设值效果；它们也不会因为保存、导出或打开旧工程而改名／删除。作者须核对正确作用域后明确用 AST／全文修复；原生文件 ID、UID、路径与整份 `content` 合并单位保持不变，明确编辑产生普通新修订。
 
 专用 UI 编辑政治、外交、初始陆军、初始科技；其它已接收内容可用 AST／全文。数值表单将科学计数输入转换为普通十进制原生数值。编制改名同步所选作用域的部署引用，嵌套同名定义存在歧义时拒绝改名。日期／DLC 条件必须由用户选择正确作用域，工具不会评价开局分支。
 
@@ -216,4 +218,4 @@ schema 2 的 `nativeFiles` 另按原路径写入同一目录，例如 `history/c
 node test-core.cjs
 ```
 
-模块覆盖应包含 CommonJS/浏览器 global、精确 schema 和边界、引用闭合、DAG/OR/互斥、名称转义、原生 AST 结构、编制定义/使用顺序、国家/州作用域、BOM、本地化、完整 ZIP 头/CRC 及逐字节回读。新增工作区须另运行国家、迁移及隔离浏览器往返测试；命令见 [README](README.md)，本版结果见 [0.3 测试证据](TESTED-0.3.0.md)，旧记录见 [历史结果](TESTED.md)。这些都不能代替游戏引擎、存档或玩法实测。
+模块覆盖应包含 CommonJS/浏览器 global、精确 schema 和边界、引用闭合、DAG/OR/互斥、名称转义、原生 AST 结构、编制定义/使用顺序、国家/州作用域、BOM、本地化、完整 ZIP 头/CRC 及逐字节回读。新增工作区须另运行国家、迁移及隔离浏览器往返测试；命令见 [README](README.md)，当前结果见 [0.3.1 测试证据](TESTED-0.3.1.md)，旧记录见 [0.3.0证据](TESTED-0.3.0.md)及[更早结果](TESTED.md)，不能替代 setter 修复的重新验证。这些都不能代替游戏引擎、存档或玩法实测。

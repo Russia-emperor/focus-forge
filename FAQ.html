@@ -14,7 +14,7 @@
 <body>
 <main id="top">
 <a class="back" href="index.html">← 返回编辑器</a>
-<p class="tag">FOCUS FORGE · 0.3.0-alpha · 离线帮助</p>
+<p class="tag">FOCUS FORGE · 0.3.1-alpha · 离线帮助</p>
 <h1>常见问题 Q&amp;A</h1>
 <p class="intro">从保存工程到安装测试补丁：这里说明各类下载文件是什么、该放在哪里，以及导入、恢复和校验的常见问题。本页自包含，无需网络或 JavaScript。</p>
 <div class="notice"><strong>先分清两种保存：</strong>“保存工程”下载可继续编辑的 JSON；“导出 MOD ZIP”下载包含原生游戏文件的补丁包。JSON 本身不能当作 MOD 安装。所有导出保持 <code>engineVerified=false</code>，工具检查通过不代表游戏实测通过。</div>
@@ -42,7 +42,7 @@
 </details>
 <details>
 <summary>Q：Focus Forge 独立版导出和 Terra Dawn 自用补丁是同一种东西吗？</summary>
-<p>不是。本页以<strong>公开独立版 Focus Forge 0.3 的实际导出结构</strong>为准：它生成 <code>focus_forge_ID.mod</code> 与同名内容文件夹，面向用户自己的 Hearts of Iron IV 用户 MOD 目录。</p>
+<p>不是。本页以<strong>公开独立版 Focus Forge 0.3.1 的实际导出结构</strong>为准：它生成 <code>focus_forge_ID.mod</code> 与同名内容文件夹，面向用户自己的 Hearts of Iron IV 用户 MOD 目录。</p>
 <p>Terra Dawn 自用补丁是另一个私有适配项目，可能保留 Terra Dawn 现有的多树、MOD 数据和专用工程结构。它不属于公开独立版 Focus Forge 包。Terra Dawn 的素材、MOD 文件、私人工程或生成器文件不能混入独立工具的公开源码和发行包，也不能把独立版的单树结构误当成 Terra Dawn 的完整工程。</p>
 <p>如果你在使用公开独立版，请按本页的 <code>focus_forge_ID</code> 文件夹、同级 <code>.mod</code> 和原生路径说明操作。自用适配项目的导出说明应以它自己的版本文档为准；两种文件不要混放、互相覆盖或上传到公开仓库。</p>
 </details>
@@ -172,6 +172,12 @@
 <p>目录选择只去掉你选中的最外一层目录名，其余路径保留。只选一个 <code>countries</code>子目录可能使导入路径丢掉 <code>history/countries/</code>，从而被拒绝。请保留正确层级。</p>
 </details>
 <details>
+<summary>Q：0.3.1 政治数值用了哪些命令？旧工程会自动改名吗？</summary>
+<p>国家数值表单读取并修改正确的原生设值命令：科研槽 <code>set_research_slots</code>、稳定度 <code>set_stability</code>、战争支持度 <code>set_war_support</code>、政治点 <code>set_political_power</code>；首都继续使用 <code>capital</code>。稳定度与战争支持度按实际原生 history 使用 0–1，例如 0.6 表示 60%。这和国策中的增加效果、触发条件是不同命令。</p>
+<p>旧工程可能含 <code>research_slots</code>、<code>stability</code>、<code>war_support</code>或 <code>political_power</code> 原文。工具保留这些标识并给出 <code>native_opaque</code> 警告，不自动改名、删除或当作已确认的设值效果。表单仅显示正确 setter 的值，所以旧文本存在但表单显示未设置时，请先查看 AST／全文。</p>
+<p>需要修复旧文本时，先下载备份，核对完整原始文件和正确作用域，再明确用 AST 改字段名或编辑全文；不要批量替换所有同名词，因为未知块或其它上下文可能有不同含义。0.3.1 仍用 schema 2／wrapper 3，原生文件 ID、UID 与路径不会因打开旧工程而被隐式迁移；明确编辑只产生正常的新修订。</p>
+</details>
+<details>
 <summary>Q：未知字段、注释和重复块会被删除吗？</summary>
 <p>显式原生工作区以原文为准，保留已接收文件的未知字段、注释、BOM、CRLF 和重复块。AST／表单只修改选中的文本范围；同一作用域重复字段需要在 AST 中明确选择，不会猜测合并。</p>
 <p>默认严格手写国策导入仅接受能完整表示的有限子集，无法表示时直接拒绝。工作区语法也有边界；无法解析或超预算的内容会拒绝，保留未知文本不代表工具已理解它的游戏语义。</p>
@@ -232,7 +238,7 @@
 </section>
 <footer>
 <p><a href="index.html">返回 Focus Forge 编辑器</a> · <a href="#top">回到页首</a></p>
-<p>Focus Forge 0.3.0-alpha · 本页说明本版实际文件结构和使用边界，不提供游戏引擎实测保证。编辑自己的数据前，先保存一份可恢复的工程备份。</p>
+<p>Focus Forge 0.3.1-alpha · 本页说明本版实际文件结构和使用边界，不提供游戏引擎实测保证。编辑自己的数据前，先保存一份可恢复的工程备份。</p>
 </footer>
 </main>
 </body>
